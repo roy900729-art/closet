@@ -54,7 +54,7 @@ async function read(f){
   if(new TextDecoder().decode(h.slice(0,8))!==MAGIC)throw new Error('format');
   const n=new DataView(h.buffer).getUint32(8),m=JSON.parse(await f.slice(12,12+n).text());
   if(m.v!==1||12+n+m.files.reduce((a,x)=>a+x[1],0)!==f.size)throw new Error('size');
-  const okPath=/^data\/users\/me\/lists\/(items|wears|outfits|settings)\/[\w-]{1,80}$/,D=m.docs.filter(([k,v])=>okPath.test(k)&&v&&typeof v==='object'),F=[];let at=12+n;
+  const okPath=/^data\/users\/me\/lists\/(items|wears|outfits|settings|bodies)\/[\w-]{1,80}$/,D=m.docs.filter(([k,v])=>okPath.test(k)&&v&&typeof v==='object'),F=[];let at=12+n;
   for(const[k,s,ty]of m.files){if(/^[\w-]{1,80}$/.test(k)&&/^image\/(jpeg|png|webp)$/.test(ty))F.push([k,f.slice(at,at+s,ty)]);at+=s}
   const cnt=x=>D.filter(d=>d[0].includes('/lists/'+x+'/')).length;
   return{items:cnt('items'),wears:cnt('wears'),async apply(){
