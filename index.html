@@ -140,6 +140,7 @@ textarea{resize:vertical;min-height:74px}
 .bar{display:grid;grid-template-columns:4em 1fr 2em;gap:10px;align-items:center;font-size:15px;min-height:32px}
 .bar i{height:16px;background:var(--c,var(--ink));border-radius:8px;min-width:16px;border:1px solid #8885}
 .box{border-top:1px solid var(--line);padding:20px 0}.box:first-child{border:0;padding-top:4px}.box .row{margin-top:12px}.box p{margin-top:6px}
+.bfoot{display:grid;gap:9px}#bGrid .card .pic::after{content:"";position:absolute;right:7px;top:7px;width:24px;height:24px;border-radius:50%;border:2px solid #161616;background:#fff}#bGrid .card[aria-pressed=true] .pic::after{background:#161616 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E")}
 /* 買前檢查、行李 */
 .buy{background:var(--f);color:#161616;padding:18px 16px;border-radius:18px;display:grid;gap:8px}.buy h2{font-size:26px;font-weight:900}.buy h3{font-size:15px;font-weight:700;margin-top:6px}.buy .set .pic{background:#ffffff8c}.buy .note{color:#3d3d3a}
 .pack{background:#b9d5f0;color:#161616;border-radius:22px;padding:20px 18px;display:grid;gap:10px;margin-bottom:14px}.pack h2{font-size:26px;font-weight:900}
@@ -559,6 +560,30 @@ const condSheet=()=>openLive('cond',()=>`${bar0('今天的條件')}<div class="t
   <fieldset><legend>今天的場合</legend><div class="chips">${OCC.map(o=>chip('occ',o,o,S.occ===o)).join('')}</div></fieldset>`);
 const filterSheet=()=>openLive('filter',()=>`${bar0('排序和篩選')}<fieldset><legend>排序</legend><div class="chips">${[['new','最近加入'],['old','最久沒穿'],['most','最常穿'],['color','照顏色']].map(o=>chip('sortBy',o[0],o[1],S.sort===o[0])).join('')}</div></fieldset><fieldset><legend>只看</legend><div class="chips">${[['ok','全部'],['wash','洗衣中'],['away','收起來'],['review','待確認']].map(o=>chip('statBy',o[0],o[1],S.stat===o[0])).join('')}</div></fieldset>`);
 const card=(i,lw,act='item',on)=>`<button class="card" data-a="${act}" data-v="${esc(i.id)}" ${on!==undefined?`aria-pressed="${on}"`:''}><span class="pic">${pic(i).replace(/^<span class="pic">|<\/span>$/g,'')}${i.fav?`<span class="fav">${I.heart}</span>`:''}${i.review?'<span class="tag">待確認</span>':i.status!=='ok'?`<span class="tag">${STAT[i.status]}</span>`:''}</span><b>${esc(nameOf(i))}</b><small>${lw[i.id]?agoText(daysAgo(lw[i.id]))+'穿過':isWant(i)?buyShort(i):'還沒穿過'}</small></button>`;
+/* 批量分類：勾很多件，一起設分類和款式 */
+const kindSet=(i,v)=>{const k=KIND[i.cat].find(x=>x[0]===v),p={kind:v,warm:k[1],occ:[...k[2]].map(n=>OCC[n]),noRain:!!k[3]};if(!i.name||i.name===autoName(i))p.name=autoName({...i,kind:v});return p};
+const waiting=()=>S.items.filter(i=>i.review).sort((a,b)=>CN.indexOf(a.color)-CN.indexOf(b.color)||a.at-b.at);
+function batchSheet(){
+  const B=S.batch={on:new Set,cat:'',kind:''};
+  const foot=()=>{const n=B.on.size;return`<p class="note">${n?`已選 ${n} 件，這幾件是：`:'先勾選同一種的衣服，再點它們是什麼。'}</p><div class="chips slide" role="group" aria-label="分類">${Object.entries(CATS).map(([k,v])=>chip('bCat',k,v,B.cat===k)).join('')}</div>${B.cat?`<div class="chips slide" role="group" aria-label="款式">${KIND[B.cat].map(k=>chip('bKind',k[0],k[0],B.kind===k[0])).join('')}</div>`:''}<button class="btn go" data-a="bSave" ${n&&B.cat?'':'disabled'}>${n&&B.cat?`${n} 件都是${B.kind||CATS[B.cat]}，存好`:'存好'}</button>`};
+  const live=()=>{
+    const L=waiting(),ids=L.map(i=>i.id);for(const id of B.on)if(!ids.includes(id))B.on.delete(id);
+    if(!L.length)return closeSheet();
+    const key=JSON.stringify(L.map(i=>[i.id,src(i),nameOf(i)]));
+    if(sheet?.key!==key){const y=$('#dlg').scrollTop,again=sheet?.t==='batch';
+      openSheet(`${bar0('一次整理').replace('完成','關閉')}<div class="row"><button class="chip" data-a="bAll"></button><button class="chip" data-a="sortOne">一件一件整理</button></div><div class="grid" id="bGrid">${L.map(i=>card(i,{},'bPick',false).replace(/<span class="tag">待確認<\/span>/,'').replace(/<small>.*?<\/small>/,'')).join('')}</div><div class="foot bfoot" id="bFoot"></div>`,{t:'batch',key,live});if(again)$('#dlg').scrollTop=y}
+    $('#sheet [data-a=bAll]').textContent=B.on.size===L.length?'全部取消':`全選 ${L.length} 件`;
+    document.querySelectorAll('#bGrid .card').forEach(c=>c.setAttribute('aria-pressed',B.on.has(c.dataset.v)));
+    const f=$('#bFoot'),h=foot();if(sheet.foot!==h){const a=document.activeElement,k=f.contains(a)?[a.dataset.a,a.dataset.v]:null,x=[...f.querySelectorAll('.slide')].map(e=>e.scrollLeft);sheet.foot=h;f.innerHTML=h;f.querySelectorAll('.slide').forEach((e,i)=>e.scrollLeft=x[i]||0);if(k)[...f.querySelectorAll('[data-a]')].find(e=>e.dataset.a===k[0]&&e.dataset.v===k[1])?.focus({preventScroll:true})}};
+  live()}
+async function batchSave(){
+  const B=S.batch,ids=[...B.on].filter(byId),old={};if(!ids.length||!B.cat)return;
+  const jobs=ids.map(id=>{const i=byId(id),p={cat:B.cat,review:false};
+    if(B.kind)Object.assign(p,kindSet({...i,cat:B.cat},B.kind));else if(i.cat!==B.cat){p.kind='';if(i.name&&i.name===autoName(i))p.name=''}
+    old[id]=Object.fromEntries(Object.keys(p).map(k=>[k,i[k]??(k==='occ'?[]:k==='noRain'?false:'')]));return patch(id,p)});
+  B.on.clear();B.kind='';if(!waiting().length)closeSheet();
+  const n=(await Promise.all(jobs)).filter(Boolean).length;
+  if(n)toast(`${n} 件整理好了。`,'復原',()=>{ids.forEach(id=>byId(id)&&patch(id,old[id]));paint()},9000);paint()}
 function vCloset(){
   const lw=lastWorn(),wc=wearCount(),own=S.items.filter(i=>!isWant(i)),nw=S.items.length-own.length,n=c=>own.filter(i=>i.cat===c).length;
   const wash=S.items.filter(i=>i.status==='wash').length,rev=S.items.filter(i=>i.review).length;
@@ -568,7 +593,7 @@ function vCloset(){
   const nb=S.items.length-(S.set.bakN||0),due=!cloud.on&&!total&&S.items.length>=8&&(nb>=15||(S.set.bakAt?daysAgo(S.set.bakAt)>=30:true));
   // 一次只提醒一件最要緊的事
   const job=total?`<div class="job"><span>正在處理照片，${done} / ${total} 張完成。處理完再關掉頁面。</span></div>`
-    :rev?`<div class="job"><span>${rev} 件待確認，點一下分類和款式就好</span><button class="btn" data-a="sort">開始整理</button></div>`
+    :rev?`<div class="job"><span>${rev} 件待確認${rev>2?'，同一種的可以一次整理':'，點一下分類和款式就好'}</span><button class="btn" data-a="sort">開始整理</button></div>`
     :cloud.on&&cloud.info.err&&!['offline','limit','race','other'].includes(cloud.info.err)?`<div class="job"><span>雲端備份停住了：${esc(CERR[cloud.info.err])}</span><button class="btn" data-a="${cloud.info.err==='conflict'?'cloudAsk':'cloudSet'}">處理</button></div>`
     :due?'<div class="job"><span>資料只在這台裝置裡，備份一下比較安心</span><button class="btn" data-a="backup">備份</button></div>':'';
   return`<section class="field"><div class="wrap"><div class="top"><h1>衣櫃</h1><p>共 ${own.length} 件${wash?`，${wash} 件在洗`:''}</p></div></div></section>
@@ -905,7 +930,7 @@ const closeSheet=()=>$('#dlg').open&&$('#dlg').close();
 $('#dlg').addEventListener('close',()=>{flushText();sheet=null;$('#toasts').append(...$('#dlg').querySelectorAll('.toast'));paint()});
 $('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSheet()});
 const bar0=t=>`<div class="bar0"><h2>${esc(t)}</h2><button class="btn" data-a="close">完成</button></div>`;
-function addSheet(){openSheet(`${bar0('加入單品')}<div class="row grow"><button class="btn go" data-a="cam">${I.cam}拍照</button><button class="btn" data-a="lib">${I.pic}從相簿選</button></div><ul style="margin:0;padding-inline-start:1.2em"><li>平鋪或掛起來，背景越素，去背越乾淨。</li><li>白衣服放在深色背景上拍，深色衣服放在淺色背景上拍。</li><li>從相簿可以一次選很多張。</li></ul><p class="note">顏色會自動抓，分類和款式要你點一下。</p><h2>看到喜歡、還沒買的？</h2><p>截圖後先裁切到只剩那件衣服。選單件的商品圖，不要選模特兒穿著的。</p><button class="btn" data-a="libWant">${I.heart}加到想買</button>`,{t:'add'})}
+function addSheet(){openSheet(`${bar0('加入單品')}<div class="row grow"><button class="btn go" data-a="cam">${I.cam}拍照</button><button class="btn" data-a="lib">${I.pic}從相簿選</button></div><ul style="margin:0;padding-inline-start:1.2em"><li>平鋪或掛起來，背景越素，去背越乾淨。</li><li>白衣服放在深色背景上拍，深色衣服放在淺色背景上拍。</li><li>從相簿可以一次選很多張。</li></ul><p class="note">顏色會自動抓。分類和款式可以勾很多件一次設好。</p><h2>看到喜歡、還沒買的？</h2><p>截圖後先裁切到只剩那件衣服。選單件的商品圖，不要選模特兒穿著的。</p><button class="btn" data-a="libWant">${I.heart}加到想買</button>`,{t:'add'})}
 function itemSheet(id,keep){
   const i=byId(id);if(!i)return closeSheet();
   const ae=document.activeElement,fa=$('#sheet').contains(ae)&&ae.dataset.a?[ae.dataset.a,ae.dataset.v]:null;
@@ -988,10 +1013,12 @@ const A={
  nope(){const k=coreKey(S.fit),old=S.set.dislikes||[];setS({dislikes:[...old.filter(x=>x!==k),k].slice(-300)});S.lock={};refresh(true);toast('之後不會再配這組。','復原',()=>{setS({dislikes:old});refresh(true);paint()})},
  view(v){sel=null;setS({view:v})},pick(v){sel=sel===v?null:v},tune,bodyAdd(){$('#bodies').click()},bodyPick(v){setS({body:v})},bodyEdit(){todo=[];bodySheet(bodyNow().id)},bodyOk,bodyDel,
  cat(v){S.cat=v},item:v=>itemSheet(v),logTab(v){S.logTab=v},
- sort(){const i=S.items.find(x=>x.review);if(i)itemSheet(i.id)},
+ sort(){waiting().length>2?batchSheet():A.sortOne()},sortOne(){const i=S.items.find(x=>x.review);if(i)itemSheet(i.id)},
+ bPick(v){const s=S.batch.on;s.has(v)?s.delete(v):s.add(v)},bAll(){const s=S.batch.on,L=waiting();s.size===L.length?s.clear():L.forEach(i=>s.add(i.id))},
+ bCat(v){const B=S.batch;if(B.cat!==v){B.cat=v;B.kind=''}},bKind(v){const B=S.batch;B.kind=B.kind===v?'':v},bSave:batchSave,
  washed(){S.items.filter(i=>i.status==='wash').forEach(i=>save('items',i.id,{status:'ok'}));S.stat='ok'},
  ok(){const i=byId(sheet.id);if(!i.cat)return toast('先點一下它是上衣、下身，還是其他。');patch(i.id,{review:false});const n=S.items.find(x=>x.review&&x.id!==i.id);n?itemSheet(n.id):closeSheet()},
- kind(v){const i=byId(sheet.id),k=KIND[i.cat].find(x=>x[0]===v),p={kind:v,warm:k[1],occ:[...k[2]].map(n=>OCC[n]),noRain:!!k[3]};if(!i.name||i.name===autoName(i))p.name=autoName({...i,kind:v});patch(i.id,p)},
+ kind(v){patch(sheet.id,kindSet(byId(sheet.id),v))},
  idel(){removeItem(sheet.id)},cutLv(v){recut(sheet.id,v)},
  occT(v){const o=byId(sheet.id).occ||[];patch(sheet.id,{occ:OCC.filter(x=>x===v?!o.includes(v):o.includes(x))})},
  tog(v){patch(sheet.id,{[v]:!byId(sheet.id)[v]})},
