@@ -178,7 +178,7 @@ bag:[['托特包',2,'012'],['後背包',2,'0145'],['斜背包',2,'012'],['公事
 acc:[['帽子',2,'124'],['圍巾',4,'0123'],['皮帶',2,'0123'],['飾品',2,'0123']]};
 const autoName=i=>(i.color||'')+(i.color&&i.kind?'色':'')+(i.kind||'');
 const CITY={台北市:[25.04,121.56],新北市:[25.01,121.46],基隆市:[25.13,121.74],桃園市:[24.99,121.3],新竹市:[24.8,120.97],新竹縣:[24.84,121.01],苗栗縣:[24.56,120.82],台中市:[24.15,120.67],彰化縣:[24.08,120.54],南投縣:[23.91,120.69],雲林縣:[23.71,120.43],嘉義市:[23.48,120.45],嘉義縣:[23.46,120.33],台南市:[22.99,120.21],高雄市:[22.63,120.3],屏東縣:[22.67,120.49],宜蘭縣:[24.75,121.75],花蓮縣:[23.98,121.6],台東縣:[22.75,121.14],澎湖縣:[23.57,119.57],金門縣:[24.43,118.32],連江縣:[26.16,119.95]};
-const STAT={ok:'可以穿',wash:'洗衣中',away:'收起來'};
+const STAT={ok:'可以穿',wash:'洗衣中',away:'收起來',want:'想買'};
 // 名稱: [色碼, 是否百搭色]
 const COL={黑:['#1b1b1d',1],深灰:['#4c4e53',1],灰:['#9a9ca1',1],白:['#f8f8f6',1],米白:['#e9dfcb',1],卡其:['#bfa277',1],棕:['#74492c',1],深藍:['#1f2c4d',1],丹寧藍:['#4a6b95',1],淺藍:['#a9c8e6',0],藍:['#1f62c4',0],綠:['#2f8a4e',0],墨綠:['#24483a',0],橄欖綠:['#74763f',1],黃:['#f0c93a',0],橘:['#e57a2c',0],紅:['#cc2a2c',0],酒紅:['#6e1f30',0],粉紅:['#efb0bd',0],紫:['#7a539f',0]};
 const CN=Object.keys(COL);
@@ -299,12 +299,12 @@ function colors(L,w,h,m){const p=[];const step=Math.max(1,Math.round(Math.sqrt(w
 /* ---------- 拍照進來 ---------- */
 const jobs=[];let running=0,done=0,total=0;
 const touched={},busy=new Set,gone=new Set;
-function addFiles(files){
+function addFiles(files,want){
   const f=[...files].filter(x=>!x.type||x.type.startsWith('image/'));
   if(!f.length)return toast('沒有選到照片。');
   if(!assets)return toast('現在不能存照片，請重新打開這個頁面。');
-  for(const x of f){jobs.push(()=>intake(x));total++}
-  location.hash='#closet';S.cat='all';S.stat='ok';S.q='';pump();
+  for(const x of f){jobs.push(()=>intake(x,want));total++}
+  location.hash='#closet';S.cat=want?'want':'all';S.stat='ok';S.q='';pump();
 }
 function pump(){while(running<2&&jobs.length){running++;jobs.shift()().catch(e=>{console.warn(e);toast('有一張照片沒處理成功，請重拍或換一張。')}).finally(()=>{running--;done++;if(!running&&!jobs.length){done=total=0}pump();paint()})}paint()}
 async function up(c,png){
@@ -313,12 +313,12 @@ async function up(c,png){
   try{return(await go()).id}catch(e){if(e?.code==='store_unavailable'){await new Promise(r=>setTimeout(r,1200));return(await go()).id}
     if(e?.code==='quota_or_state')toast('照片空間滿了，請先刪掉一些單品。',null,null,9000);throw e}}
 const dropAsset=id=>id&&assets?.delete(id).catch(()=>{});
-async function intake(file){
+async function intake(file,want){
   const url=URL.createObjectURL(file);let img;
   try{img=await loadImg(url)}catch{toast('這張照片的格式打不開，請存成 JPG 再試。');return}finally{setTimeout(()=>URL.revokeObjectURL(url),2000)}
   const full=shrink(img,1100),orig=await up(full),id=newId();
   // 先存進衣櫃，之後就算關掉頁面照片也不會不見
-  const it={img:orig,cut:'',cutLv:0,cat:'',name:'',color:'',color2:'',pat:'素面',warm:3,occ:[],noRain:false,status:'ok',fav:false,brand:'',size:'',price:null,note:'',review:true,raw:true,at:Date.now()};
+  const it={img:orig,cut:'',cutLv:0,cat:'',name:'',color:'',color2:'',pat:'素面',warm:3,occ:[],noRain:false,status:want?'want':'ok',fav:false,brand:'',size:'',price:null,note:'',review:true,raw:true,at:Date.now()};
   touched[id]=new Set;busy.add(id);
   if(!await save('items',id,it,true)){busy.delete(id);dropAsset(orig);return}
   await analyse(id,full);
@@ -380,12 +380,15 @@ function itemScore(i,lw){let s=0;
   if(['shoes','acc'].includes(i.cat)){if(i.warm>=4&&S.temp>22)s-=4;if(i.cat==='shoes'&&i.warm===1&&S.temp<18)s-=2.5;if(i.cat==='acc'&&i.warm>=4&&S.temp<=15)s+=1}
   return s}
 const usable=i=>i&&CATS[i.cat]&&i.status==='ok';
+// 想買的：可以自己挑來試，但不會自動推薦
+const isWant=i=>i?.status==='want',tryable=i=>usable(i)||(isWant(i)&&!!CATS[i.cat]);
+let addWant=false;
 const idsOf=f=>SLOTS.map(s=>f[s]).filter(Boolean);
 const keyOf=f=>idsOf(f).sort().join('|');
 const coreKey=f=>[f.top,f.bottom,f.dress].filter(Boolean).sort().join('|');
 function suggest(){
   const lw=lastWorn(),pool={},sc={},no=new Set(S.set.dislikes||[]);
-  for(const s of SLOTS){pool[s]=S.items.filter(i=>i.cat===s&&usable(i));if(S.lock[s]&&!usable(byId(S.fit[s])))delete S.lock[s];if(S.lock[s])pool[s]=[byId(S.fit[s])]}
+  for(const s of SLOTS){pool[s]=S.items.filter(i=>i.cat===s&&usable(i));if(S.lock[s]&&!tryable(byId(S.fit[s])))delete S.lock[s];if(S.lock[s])pool[s]=[byId(S.fit[s])]}
   for(const i of S.items)sc[i.id]=itemScore(i,lw);
   const bases=[];
   const useDress=!S.lock.top&&!S.lock.bottom,useTwo=!S.lock.dress;
@@ -422,14 +425,15 @@ function reasons(f){
   if(a.filter(i=>['top','bottom','dress','outer'].includes(i.cat)&&i.pat&&i.pat!=='素面').length>1)r.push(['有兩件以上帶圖案，看起來會比較花',1]);
   const bad=a.filter(i=>i.occ?.length&&!i.occ.includes(S.occ));if(bad.length)r.push([`${bad.map(nameOf).join('、')}沒有標記適合「${S.occ}」`,1]);
   if(S.rain){const w=a.filter(i=>i.noRain);if(w.length)r.push([`下雨要注意：${w.map(nameOf).join('、')}怕淋濕`,1])}
-  if(up){const n=lw[up.id]?daysAgo(lw[up.id]):null;r.push(n===null?[`${nameOf(up)}還沒穿過`]:n<=3?[`${nameOf(up)}${agoText(n)}才穿過`,1]:[`${nameOf(up)}已經 ${n} 天沒穿`])}
+  const wt=a.filter(isWant);if(wt.length)r.push([`${wt.map(nameOf).join('、')}還沒買，先試搭看看`]);
+  if(up&&!isWant(up)){const n=lw[up.id]?daysAgo(lw[up.id]):null;r.push(n===null?[`${nameOf(up)}還沒穿過`]:n<=3?[`${nameOf(up)}${agoText(n)}才穿過`,1]:[`${nameOf(up)}已經 ${n} 天沒穿`])}
   return r}
 let sugSig='';
 function refresh(force){
   if(!S.ready.items||!S.occ)return;
   const sig=JSON.stringify([S.items.map(i=>[i.id,i.cat,i.color,i.pat,i.warm,i.occ,i.noRain,i.status,i.fav]),S.wears.map(w=>[w.date,w.ids]),S.set.dislikes]);
   if(!force&&sig===sugSig)return;sugSig=sig;
-  const ids=idsOf(S.fit),valid=ids.length&&ids.every(i=>usable(byId(i))&&S.fit[byId(i).cat]===i);
+  const ids=idsOf(S.fit),valid=ids.length&&ids.every(i=>tryable(byId(i))&&S.fit[byId(i).cat]===i);
   const no=S.set.dislikes||[],mine=force?[]:S.sugs.filter(f=>f.why&&idsOf(f).every(i=>usable(byId(i)))&&!no.includes(coreKey(f)));
   S.sugs=[...mine,...suggest()];
   const auto=!S.custom&&S.n===0&&!S.why&&!S.fit.why&&!Object.values(S.lock).some(Boolean);
@@ -482,9 +486,9 @@ function draw(){
   if(keep){const e=document.getElementById(keep[0]);if(e){e.value=keep[1];e.focus({preventScroll:true});if(keep[2]!=null)try{e.setSelectionRange(keep[2],keep[2])}catch{}}}
 }
 function vFit(){
-  const have=c=>S.items.some(i=>i.cat===c),any=S.items.length;
-  const can=(have('top')&&have('bottom'))||have('dress');
-  const f=S.fit,ids=idsOf(f),d=new Date;
+  const have=c=>S.items.some(i=>i.cat===c&&!isWant(i)),any=S.items.length;
+  const f=S.fit,ids=idsOf(f),d=new Date,wt=ids.some(i=>isWant(byId(i)));
+  const can=(have('top')&&have('bottom'))||have('dress')||wt;
   const slot=(s,label)=>{const i=byId(f[s]);return`<div class="slot" style="grid-area:${s}">${i?`<button class="pic" style="display:grid" data-a="slot" data-v="${s}" aria-label="${CATS[s]}：${esc(nameOf(i))}，點一下更換">${pic(i,1)}</button><button class="lock" data-a="lock" data-v="${s}" aria-pressed="${!!S.lock[s]}" aria-label="固定這件${CATS[s]}"><i>${S.lock[s]?I.lock:I.open}</i></button>`:`<button class="pic ghost" data-a="${any?'slot':'add'}" data-v="${s}">${I[s]}<span>${label||CATS[s]}</span></button>`}</div>`};
   const one=!!f.dress;
   const board=`<div class="board ${S.anim?'new':''}"><div class="lay ${one?'one':''}">${slot('outer')}${one?slot('dress'):slot('top')+slot('bottom')}${slot('acc')}${slot('shoes')}${slot('bag')}</div></div>`;
@@ -496,29 +500,29 @@ function vFit(){
   const rs=ids.length?reasons(f):[];
   return`<section class="field"><div class="wrap">${head}<div class="split"><div>${ctx}<div class="chips views" role="group" aria-label="看法">${chip('view','flat','平鋪看',S.set.view!=='me')}${chip('view','me','穿在我身上',S.set.view==='me')}</div>${ids.length?S.set.view==='me'?vMe():board:'<p class="board">這個條件下配不出整套。可能衣服都在洗，或標成「不搭」了。換個場合，或到衣櫃看看「洗衣中」。</p>'}</div>
   <div><ul class="why">${rs.map(x=>`<li ${x[1]?'class="no"':''}>${esc(x[0])}</li>`).join('')}</ul>
-  <div class="acts"><button class="btn go" data-a="wear" ${ids.length&&!today?'':'disabled'}>${today?'今天已記錄':'今天穿這套'}</button><button class="btn" data-a="next">換一套</button>
+  <div class="acts"><button class="btn go" data-a="wear" ${ids.length&&!today&&!wt?'':'disabled'}>${wt?'有還沒買的':today?'今天已記錄':'今天穿這套'}</button><button class="btn" data-a="next">換一套</button>
   <button class="btn" data-a="saveFit" ${ids.length&&!saved?'':'disabled'}>${saved?'已收藏':'收藏'}</button><button class="btn" data-a="nope" ${coreKey(f)?'':'disabled'}>這組不搭</button></div>
   ${S.set.view==='me'?'':'<p style="margin-top:12px;font-size:14px;color:#e3eaf7">點衣服可以換成別件。按鎖頭會固定那一件，再換其他的。</p>'}</div></div></div></section>
   <div class="wrap sec ask"><h2>不知道幾度？</h2><div class="row"><select id="city" style="flex:1 1 150px;width:auto" aria-label="縣市"><option value="">選縣市</option>${Object.keys(CITY).map(c=>`<option ${S.set.city===c?'selected':''}>${c}</option>`).join('')}</select><button class="btn" data-a="weather" ${S.wx==='busy'?'disabled':''}>${S.wx==='busy'?'查詢中…':'查今天天氣'}</button></div>${S.wx&&S.wx!=='busy'?`<p>${esc(S.wx)}</p>`:''}</div>`;
 }
-const card=(i,lw,act='item',on)=>`<button class="card" data-a="${act}" data-v="${esc(i.id)}" ${on!==undefined?`aria-pressed="${on}"`:''}><span class="pic">${pic(i).replace(/^<span class="pic">|<\/span>$/g,'')}${i.fav?`<span class="fav">${I.heart}</span>`:''}${i.review?'<span class="tag">待確認</span>':i.status!=='ok'?`<span class="tag">${STAT[i.status]}</span>`:''}</span><b>${esc(nameOf(i))}</b><small>${lw[i.id]?agoText(daysAgo(lw[i.id]))+'穿過':'還沒穿過'}</small></button>`;
+const card=(i,lw,act='item',on)=>`<button class="card" data-a="${act}" data-v="${esc(i.id)}" ${on!==undefined?`aria-pressed="${on}"`:''}><span class="pic">${pic(i).replace(/^<span class="pic">|<\/span>$/g,'')}${i.fav?`<span class="fav">${I.heart}</span>`:''}${i.review?'<span class="tag">待確認</span>':i.status!=='ok'?`<span class="tag">${STAT[i.status]}</span>`:''}</span><b>${esc(nameOf(i))}</b><small>${lw[i.id]?agoText(daysAgo(lw[i.id]))+'穿過':isWant(i)?(i.price?Number(i.price).toLocaleString()+' 元':'還沒買'):'還沒穿過'}</small></button>`;
 function vCloset(){
-  const lw=lastWorn(),wc=wearCount(),n=c=>S.items.filter(i=>i.cat===c).length;
+  const lw=lastWorn(),wc=wearCount(),own=S.items.filter(i=>!isWant(i)),nw=S.items.length-own.length,n=c=>own.filter(i=>i.cat===c).length;
   const wash=S.items.filter(i=>i.status==='wash').length,rev=S.items.filter(i=>i.review).length;
-  let L=S.items.filter(i=>(S.cat==='all'||i.cat===S.cat)&&(S.stat==='ok'||(S.stat==='review'?i.review:i.status===S.stat)));
+  let L=S.items.filter(i=>(S.cat==='want'?isWant(i):!isWant(i)&&(S.cat==='all'||i.cat===S.cat))&&(S.stat==='ok'||(S.stat==='review'?i.review:i.status===S.stat)));
   const q=S.q.trim().toLowerCase();if(q)L=L.filter(i=>[nameOf(i),i.color,i.color2,i.brand,i.pat,i.note,CATS[i.cat],...(i.occ||[])].join(' ').toLowerCase().includes(q));
   L.sort({new:(a,b)=>(b.review||0)-(a.review||0)||b.at-a.at,old:(a,b)=>(lw[a.id]||'').localeCompare(lw[b.id]||''),most:(a,b)=>(wc[b.id]||0)-(wc[a.id]||0),color:(a,b)=>CN.indexOf(a.color)-CN.indexOf(b.color)}[S.sort]);
   const nb=S.items.length-(S.set.bakN||0),due=!total&&S.items.length>=8&&(nb>=15||(S.set.bakAt?daysAgo(S.set.bakAt)>=30:true));
-  return`<section class="field"><div class="wrap"><div class="top" style="margin:0"><h1>衣櫃</h1><p>共 ${S.items.length} 件${wash?`，${wash} 件在洗`:''}</p></div></div></section>
+  return`<section class="field"><div class="wrap"><div class="top" style="margin:0"><h1>衣櫃</h1><p>共 ${own.length} 件${wash?`，${wash} 件在洗`:''}</p></div></div></section>
   <div class="wrap sec">${total?`<div class="job"><span>正在處理照片，${done} / ${total} 張完成。處理完再關掉頁面。</span></div>`:''}
   ${due?'<div class="job"><span>資料只在這台裝置裡，備份一下比較安心</span><button class="btn" data-a="backup">備份</button></div>':''}
   ${rev&&!total?`<div class="job"><span>${rev} 件待確認，點一下分類和款式就好</span><button class="btn go" data-a="sort">開始整理</button></div>`:''}
-  ${S.items.length?`<div class="chips slide">${chip('cat','all','全部',S.cat==='all')}${Object.keys(CATS).filter(n).map(c=>chip('cat',c,CATS[c]+' '+n(c),S.cat===c)).join('')}</div>
+  ${S.items.length?`<div class="chips slide">${chip('cat','all','全部',S.cat==='all')}${Object.keys(CATS).filter(n).map(c=>chip('cat',c,CATS[c]+' '+n(c),S.cat===c)).join('')}${nw?chip('cat','want','想買 '+nw,S.cat==='want'):''}</div>
   <div class="row" style="margin:12px 0 18px"><input type="search" id="q" style="flex:2 1 150px;width:auto" placeholder="找名稱、顏色、品牌" value="${esc(S.q)}" aria-label="搜尋衣櫃">
   <select id="sort" style="flex:1 1 130px;width:auto" aria-label="排序">${[['new','最近加入'],['old','最久沒穿'],['most','最常穿'],['color','照顏色']].map(o=>`<option value="${o[0]}" ${S.sort===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
   <select id="stat" style="flex:1 1 130px;width:auto" aria-label="狀態">${[['ok','所有狀態'],['wash','洗衣中'],['away','收起來'],['review','待確認']].map(o=>`<option value="${o[0]}" ${S.stat===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
   ${S.stat==='wash'&&wash?'<button class="btn go" data-a="washed" style="margin-bottom:16px">全部洗好了</button>':''}
-  ${L.length?`<div class="grid">${L.map(i=>card(i,lw)).join('')}</div>`:'<p>沒有符合的單品。</p>'}`:`<h2>衣櫃還是空的</h2><p style="margin:6px 0 16px">可以一次選很多張照片。一張照片拍一件，去背和配穿搭才會準。</p><div class="row"><button class="btn go" data-a="cam">${I.cam}拍照</button><button class="btn" data-a="lib">${I.pic}從相簿選</button></div>`}</div>`}
+  ${L.length?`<div class="grid">${L.map(i=>card(i,lw)).join('')}</div>`:S.cat==='want'&&!nw?'<p>想買的都處理完了。</p>':'<p>沒有符合的單品。</p>'}`:`<h2>衣櫃還是空的</h2><p style="margin:6px 0 16px">可以一次選很多張照片。一張照片拍一件，去背和配穿搭才會準。</p><div class="row"><button class="btn go" data-a="cam">${I.cam}拍照</button><button class="btn" data-a="lib">${I.pic}從相簿選</button></div>`}</div>`}
 const setRow=ids=>`<div class="set">${ids.map(id=>{const i=byId(id);return i?`<button data-a="item" data-v="${esc(id)}" aria-label="${esc(nameOf(i))}">${pic(i)}</button>`:'<span class="pic note" style="font-size:13px">已刪除</span>'}).join('')}</div>`;
 function vLog(){
   const t=S.logTab;let b='';
@@ -528,7 +532,7 @@ function vLog(){
   if(t==='stat')b=vStat();
   return`<section class="field"><div class="wrap"><div class="top"><h1>紀錄</h1></div><div class="chips">${chip('logTab','wear','穿過的',t==='wear')}${chip('logTab','saved','收藏',t==='saved')}${chip('logTab','stat','統計和設定',t==='stat')}</div></div></section><div class="wrap sec">${b}</div>`}
 function vStat(){
-  const wc=wearCount(),lw=lastWorn(),A=S.items,never=A.filter(i=>!wc[i.id]),idle=A.filter(i=>lw[i.id]&&daysAgo(lw[i.id])>=60);
+  const wc=wearCount(),lw=lastWorn(),A=S.items.filter(i=>!isWant(i)),never=A.filter(i=>!wc[i.id]),idle=A.filter(i=>lw[i.id]&&daysAgo(lw[i.id])>=60);
   const cnt=k=>{const m={};A.forEach(i=>{if(i[k])m[i[k]]=(m[i[k]]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
   const bars=(e,l=x=>x)=>{const m=Math.max(1,...e.map(x=>x[1]));return e.map(([k,n])=>`<div class="bar"><span>${esc(l(k))}</span><i style="width:${n/m*100}%"></i><b>${n}</b></div>`).join('')};
   const top=A.filter(i=>wc[i.id]).sort((a,b)=>wc[b.id]-wc[a.id]).slice(0,6);
@@ -670,12 +674,12 @@ const closeSheet=()=>$('#dlg').open&&$('#dlg').close();
 $('#dlg').addEventListener('close',()=>{flushText();sheet=null;paint()});
 $('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSheet()});
 const bar0=t=>`<div class="bar0"><h2>${esc(t)}</h2><button class="btn" data-a="close">完成</button></div>`;
-function addSheet(){openSheet(`${bar0('加入單品')}<div class="row grow"><button class="btn go" data-a="cam">${I.cam}拍照</button><button class="btn" data-a="lib">${I.pic}從相簿選</button></div><ul style="margin:0;padding-inline-start:1.2em"><li>平鋪或掛起來，背景越素，去背越乾淨。</li><li>白衣服放在深色背景上拍，深色衣服放在淺色背景上拍。</li><li>從相簿可以一次選很多張。</li></ul><p class="note">顏色會自動抓，分類和款式要你點一下。</p>`,{t:'add'})}
+function addSheet(){openSheet(`${bar0('加入單品')}<div class="row grow"><button class="btn go" data-a="cam">${I.cam}拍照</button><button class="btn" data-a="lib">${I.pic}從相簿選</button></div><ul style="margin:0;padding-inline-start:1.2em"><li>平鋪或掛起來，背景越素，去背越乾淨。</li><li>白衣服放在深色背景上拍，深色衣服放在淺色背景上拍。</li><li>從相簿可以一次選很多張。</li></ul><p class="note">顏色會自動抓，分類和款式要你點一下。</p><h2>看到喜歡、還沒買的？</h2><p>截圖後先裁切到只剩那件衣服。選單件的商品圖，不要選模特兒穿著的。</p><button class="btn" data-a="libWant">${I.heart}加到想買</button>`,{t:'add'})}
 function itemSheet(id,keep){
   const i=byId(id);if(!i)return closeSheet();
   const ae=document.activeElement,fa=$('#sheet').contains(ae)&&ae.dataset.a?[ae.dataset.a,ae.dataset.v]:null;
   const y=$('#dlg').scrollTop,wc=wearCount(),lw=lastWorn();
-  const same=i.cat&&i.color?S.items.filter(x=>x.id!==id&&x.cat===i.cat&&x.color===i.color&&x.pat===i.pat):[];
+  const same=i.cat&&i.color?S.items.filter(x=>x.id!==id&&!isWant(x)&&x.cat===i.cat&&x.color===i.color&&x.pat===i.pat):[];
   const G=(l,h)=>`<fieldset><legend>${l}</legend><div class="chips">${h}</div></fieldset>`;
   openSheet(`${bar0(nameOf(i))}<div class="hero">${pic(i,1)}</div>
   ${i.review?`<div class="row"><button class="btn go" data-a="ok" style="flex:1">${S.items.some(x=>x.review&&x.id!==id)?'存好，看下一件':'資料正確'}</button></div>`:''}
@@ -692,12 +696,12 @@ function itemSheet(id,keep){
   ${G('狀態',Object.entries(STAT).map(([k,v])=>chip('f:status',k,v,i.status===k)).join('')+chip('tog','fav','最愛',i.fav)+chip('tog','noRain','怕淋雨',i.noRain))}
   <details ${i.brand||i.size||i.price||i.note?'open':''}><summary>品牌、尺寸、價格、備註</summary><div class="two"><div><label class="l" for="e-brand">品牌</label><input type="text" id="e-brand" data-f="brand" maxlength="40" value="${esc(i.brand)}"></div><div><label class="l" for="e-size">尺寸</label><input type="text" id="e-size" data-f="size" maxlength="20" value="${esc(i.size)}"></div><div><label class="l" for="e-price">價格（元）</label><input type="number" id="e-price" data-f="price" min="0" inputmode="numeric" value="${esc(i.price??'')}"></div></div><label class="l" for="e-note" style="margin-top:12px">備註</label><textarea id="e-note" data-f="note" maxlength="300">${esc(i.note)}</textarea></details>
   <p class="note">穿過 ${wc[id]||0} 次${lw[id]?'，上次是'+agoText(daysAgo(lw[id])):''}。修改會自動存起來。</p>
-  <div class="row grow">${usable(i)?'<button class="btn go" data-a="with">用這件配一套</button>':''}<button class="btn bad" data-a="idel">刪除這件</button></div>`,{t:'item',id});
+  <div class="row grow">${tryable(i)?`<button class="btn go" data-a="with">${isWant(i)?'跟我的衣服試搭':'用這件配一套'}</button>`:''}${isWant(i)?'<button class="btn" data-a="bought">買了，放進衣櫃</button>':''}<button class="btn bad" data-a="idel">刪除這件</button></div>`,{t:'item',id});
   if(keep){$('#dlg').scrollTop=y;if(fa)[...document.querySelectorAll('#sheet [data-a]')].find(b=>b.dataset.a===fa[0]&&b.dataset.v===fa[1])?.focus({preventScroll:true})}}
 function slotSheet(s){
   const lw=lastWorn(),two=['top','bottom','dress'].includes(s),cats=two?(s==='dress'?['dress','top']:[s,'dress']):[s];
   const L=c=>S.items.filter(i=>i.cat===c&&usable(i)).sort((a,b)=>(lw[a.id]||'').localeCompare(lw[b.id]||''));
-  openSheet(`${bar0('換'+CATS[s])}${S.fit[s]&&!two?'<div><button class="btn" data-a="slotOff">這次不要'+CATS[s]+'</button></div>':''}${cats.map((c,n)=>{const l=L(c);return n&&!l.length?'':`${n?`<h2>${c==='dress'?'改穿洋裝':'改穿上衣加下身'}</h2>`:''}${l.length?`<div class="grid">${l.map(i=>card(i,lw,'slotPick',S.fit[c]===i.id)).join('')}</div>`:`<p>沒有可以穿的${CATS[c]}。<br>可能都在洗，或還沒拍進來。</p><button class="btn go" data-a="add">拍照加入</button>`}`}).join('')}`,{t:'slot',s})}
+  openSheet(`${bar0('換'+CATS[s])}${S.fit[s]&&!two?'<div><button class="btn" data-a="slotOff">這次不要'+CATS[s]+'</button></div>':''}${cats.map((c,n)=>{const l=L(c);return n&&!l.length?'':`${n?`<h2>${c==='dress'?'改穿洋裝':'改穿上衣加下身'}</h2>`:''}${l.length?`<div class="grid">${l.map(i=>card(i,lw,'slotPick',S.fit[c]===i.id)).join('')}</div>`:`<p>沒有可以穿的${CATS[c]}。<br>可能都在洗，或還沒拍進來。</p><button class="btn go" data-a="add">拍照加入</button>`}`}).join('')}${(w=>w.length?`<h2>想買的，試試看</h2><div class="grid">${w.map(i=>card(i,lw,'slotPick',S.fit[i.cat]===i.id)).join('')}</div>`:'')(S.items.filter(i=>isWant(i)&&cats.includes(i.cat)))}`,{t:'slot',s})}
 function ask(title,msg,label,fn){openSheet(`${bar0(title).replace('完成','取消')}<p>${esc(msg)}</p><button class="btn go" data-a="yes">${esc(label)}</button>`,{t:'ask',fn})}
 
 /* 文字欄位：停一下就存，關閉時補存 */
@@ -735,7 +739,8 @@ async function csv(){
   const rows=S.items.map(i=>[nameOf(i),CATS[i.cat],i.color,i.color2,i.pat,WARM[i.warm-1],(i.occ||[]).join('、'),STAT[i.status],i.brand,i.size,i.price,wc[i.id]||0,lw[i.id],i.note,ymd(new Date(i.at))]);
   try{await downloads.save({filename:'我的衣櫃_'+ymd()+'.csv',data:'\ufeff'+[h,...rows].map(r=>r.map(c).join(',')).join('\r\n')})}catch(e){if(e?.code!=='declined')toast('這裡不能下載，請改用電腦瀏覽器打開。')}}
 const A={
- add:addSheet,cam(){$('#cam').click()},lib(){$('#lib').click()},close:closeSheet,yes(){sheet.fn()},
+ add:addSheet,cam(){$('#cam').click()},lib(){addWant=false;$('#lib').click()},libWant(){addWant=true;$('#lib').click()},
+ bought(){const id=sheet.id;patch(id,{status:'ok'});closeSheet();toast('已放進你的衣櫃，之後會一起推薦。','復原',()=>save('items',id,{status:'want'}))},close:closeSheet,yes(){sheet.fn()},
  occ(v){S.occ=v;refresh(true)},rain(){S.rain=!S.rain;refresh(true)},next,wear,weather,
  lock(v){S.lock[v]=!S.lock[v];S.sugs=suggest();S.n=S.sugs.findIndex(f=>keyOf(f)===keyOf(S.fit))},
  slot:slotSheet,slotOff(){delete S.fit[sheet.s];delete S.lock[sheet.s];S.custom=true;S.why=null;delete S.fit.why;S.sugs=suggest();S.n=-1;closeSheet()},
@@ -757,7 +762,7 @@ const A={
  occT(v){const o=byId(sheet.id).occ||[];patch(sheet.id,{occ:OCC.filter(x=>x===v?!o.includes(v):o.includes(x))})},
  tog(v){patch(sheet.id,{[v]:!byId(sheet.id)[v]})},
  with(){const i=byId(sheet.id);S.fit={[i.cat]:i.id};S.lock={[i.cat]:true};S.sugs=suggest();S.n=0;S.fit=S.sugs[0]?{...S.sugs[0]}:{[i.cat]:i.id};S.anim=true;closeSheet();location.hash='#outfit';scrollTo(0,0)},
- again(v){const w=S.wears.find(x=>x.id===v)||S.fits.find(x=>x.id===v),a=w.ids.map(byId),f={};a.forEach(i=>{if(usable(i))f[i.cat]=i.id});if(!Object.keys(f).length)return toast('這套的單品都不能穿了。');S.fit=f;S.lock={};S.custom=true;S.sugs=suggest();S.n=-1;location.hash='#outfit';scrollTo(0,0);if(a.some(i=>!usable(i)))toast('有幾件在洗、收起來或已刪除，先空著。')},
+ again(v){const w=S.wears.find(x=>x.id===v)||S.fits.find(x=>x.id===v),a=w.ids.map(byId),f={};a.forEach(i=>{if(tryable(i))f[i.cat]=i.id});if(!Object.keys(f).length)return toast('這套的單品都不能穿了。');S.fit=f;S.lock={};S.custom=true;S.sugs=suggest();S.n=-1;location.hash='#outfit';scrollTo(0,0);if(a.some(i=>!tryable(i)))toast('有幾件在洗、收起來或已刪除，先空著。')},
  wdel(v){const w=S.wears.find(x=>x.id===v);const{id,...d}=w;del('wears',v).then(()=>toast('已刪除這筆紀錄。','復原',()=>save('wears',v,d,true)),()=>toast('刪除沒成功。'))},
  fdel(v){const w=S.fits.find(x=>x.id===v);const{id,...d}=w;del('outfits',v).then(()=>toast('已取消收藏。','復原',()=>save('outfits',v,d,true)),()=>toast('沒成功，請再試一次。'))},
  wdate(v){const w=S.wears.find(x=>x.id===v);openSheet(`${bar0('改日期')}<label class="l" for="wd">哪一天穿的</label><input type="date" id="wd" value="${esc(w.date)}">`,{t:'date',id:v})},
@@ -768,10 +773,10 @@ const A={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
   if(sheet?.t==='item')flushText();
   if(a.startsWith('f:')){const i=byId(sheet.id),k=a.slice(2),p={[k]:a==='f:warm'?+v:v};if(k==='cat'&&i.cat!==v){p.kind='';if(i.name&&i.name===autoName(i))p.name=''}if(k==='color'&&i.kind&&i.name===autoName(i))p.name=autoName({...i,color:v});patch(sheet.id,p)}else A[a]?.(v);
-  if(!['cam','lib','restore','bodyAdd'].includes(a))paint()});
+  if(!['cam','lib','libWant','restore','bodyAdd'].includes(a))paint()});
 $('#bak').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)restore(f)});
 $('#bodies').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)addBodies(f)});
-for(const id of['cam','lib'])$('#'+id).addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length){closeSheet();addFiles(f)}});
+for(const id of['cam','lib'])$('#'+id).addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length){closeSheet();addFiles(f,id==='lib'&&addWant)}});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='temp'){S.temp=+t.value;$('#tOut').textContent=S.temp+'°'}
   if(t.id==='q'){S.q=t.value;if(!e.isComposing)paint()}});
