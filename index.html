@@ -4,142 +4,177 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>我的衣櫃</title>
-<meta name="description" content="拍照記錄衣服，每天幫你配穿搭。資料只存在你的手機裡。">
+<meta name="description" content="拍照記錄衣服，每天幫你配穿搭。資料存在你的手機裡。">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' blob: data:;connect-src 'self' https://api.open-meteo.com;object-src 'none';base-uri 'none';form-action 'none'">
-<meta name="theme-color" content="#3a5f98">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' blob: data:;connect-src 'self' https://api.open-meteo.com https://archive-api.open-meteo.com https://api.github.com;object-src 'none';base-uri 'none';form-action 'none'">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="我的衣櫃">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#10182a);--ink:light-dark(#16203a,#eef2fb);--mute:light-dark(#56607a,#aab5cd);
---line:light-dark(#d5dae6,#2f3b57);--soft:light-dark(#f0f2f7,#1b2640);
---denim:light-dark(#3a5f98,#294776);--deep:light-dark(#27457a,#1b3157);--stitch:#f2a650;
---go:light-dark(#c4501a,#f2a650);--goink:light-dark(#fff,#1d1408);--patch:#f1efea;--patchink:#2a2f3d;--bad:light-dark(#b3261e,#ff9d94)}
+--bg:light-dark(#ffffff,#121212);--ink:light-dark(#161616,#f4f4f2);--mute:light-dark(#63635f,#adada8);
+--line:light-dark(#dededa,#363634);--soft:light-dark(#f2f2ef,#232322);
+--go:var(--ink);--goink:var(--bg);--hot:light-dark(#d2361f,#ff8a73);--hotink:light-dark(#fff,#1c0a06);
+--patch:#ecebe7;--patchink:#222220;--bad:light-dark(#b3261e,#ff9d94)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{height:100%}
-body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;padding-bottom:92px}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;padding-bottom:96px;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
-button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid var(--stitch);outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 h1,h2,h3,p{margin:0}
-h1{font-size:32px;line-height:1.1;font-weight:900}
+h1{font-size:30px;line-height:1.15;font-weight:900}
 h2{font-size:20px;font-weight:700;line-height:1.3}
-.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
-.field{background:var(--denim);color:#fff;padding:22px 0 26px}
-.field .top{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}
-.field .top p{color:#e3eaf7;font-size:14px;text-align:end}
-.sec{padding-block:22px}
-.btn{min-height:46px;padding:0 18px;border-radius:8px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--soft);text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.field{padding:18px 0 4px}
+.field .top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px}
+.field .top p{color:var(--mute);font-size:14px}
+.sec{padding-block:14px 24px}
+.btn{min-height:48px;padding:0 18px;border-radius:24px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--soft);text-decoration:none;color:inherit}
 .btn.go{background:var(--go);color:var(--goink)}
-.btn.line{background:none;border:1.5px solid currentColor}
-.btn.bad{color:var(--bad)}
+.btn.bad{background:none;color:var(--bad)}
 .btn svg{width:20px;height:20px}
+.btn:not(:disabled):active,.chip:active,.card:active{opacity:.7}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row.grow>*{flex:1 1 130px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips.slide{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:3px 16px}
 .chips.slide>*{flex:none}
-.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);display:inline-flex;align-items:center;gap:7px;font-size:15px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-.field .chip{background:transparent;color:#fff;border-color:#ffffff80}
-.field .chip[aria-pressed=true]{background:#fff;color:#1d3259;border-color:#fff}
-.dot{width:18px;height:18px;border-radius:50%;border:1px solid #8888;flex:none}
+.chip{min-height:44px;padding:0 15px;border-radius:22px;background:var(--soft);display:inline-flex;align-items:center;gap:7px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.dot{width:20px;height:20px;border-radius:50%;border:1px solid #8886;flex:none}
+/* 兩三個選一個 */
+.seg{display:inline-flex;background:var(--soft);border-radius:23px;padding:3px;flex:none}
+.seg>*{min-height:44px;padding:0 15px;border-radius:20px;font-size:15px;display:inline-flex;align-items:center;color:var(--mute);text-decoration:none;background:none}
+.seg>[aria-pressed=true],.seg>[aria-current]{background:var(--bg);color:var(--ink);font-weight:700;box-shadow:0 1px 3px #0003}
+.seg.wide{display:flex}.seg.wide>*{flex:1;justify-content:center;padding:0 6px}
 .note{color:var(--mute);font-size:14px}
-.warn{background:light-dark(#fdeedd,#3b2a16);padding:10px 14px;border-radius:8px;font-size:15px}
-/* 溫度 */
-.temp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin:6px 0 12px}
-.temp output{font-size:34px;font-weight:900;line-height:1;min-width:76px}
-input[type=range]{width:100%;height:44px;accent-color:var(--stitch);margin:0}
+.warn{background:light-dark(#fdebd0,#3d2d14);padding:11px 15px;border-radius:12px;font-size:15px}
+/* 今天的條件 */
+.cond{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;text-align:start;margin:4px 0 10px}
+.cond b{font-size:32px;font-weight:900;line-height:1}.cond span{flex:1;font-size:15px;line-height:1.35}.cond i{font-style:normal;font-weight:700;font-size:14px;background:var(--soft);border-radius:18px;padding:7px 14px}
+.temp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.temp output{font-size:44px;font-weight:900;line-height:1;min-width:86px}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot);margin:0}
 /* 平鋪板 */
-.board{background:var(--patch);color:var(--patchink);border-radius:10px;padding:14px;position:relative;margin-top:16px}
-.board::before{content:"";position:absolute;inset:6px;border:2px dashed var(--stitch);border-radius:6px;pointer-events:none}
-.lay{display:grid;grid-template-columns:1fr 1.3fr 1fr;grid-template-rows:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.9fr);gap:8px;height:clamp(390px,60vh,540px);grid-template-areas:"outer top acc" "outer bottom bag" "shoes bottom bag"}
+.board{background:var(--f,#b9d5f0);color:#161616;border-radius:22px;padding:14px;position:relative}
+p.board{padding:28px 20px}
+.lay{display:grid;grid-template-columns:1fr 1.45fr .9fr;grid-template-rows:minmax(0,1.35fr) minmax(0,.75fr) minmax(0,.85fr);gap:6px;height:clamp(330px,calc(100dvh - 372px),600px);grid-template-areas:"outer top acc" "outer bottom bag" "shoes bottom bag"}
 .lay.one{grid-template-areas:"outer dress acc" "outer dress bag" "shoes dress bag"}
 .slot{position:relative;display:grid;min-height:0}
-.slot>.pic{display:grid;place-items:center;width:100%;height:100%;min-height:0;border-radius:8px;overflow:hidden}
-.pic{grid-template:minmax(0,1fr)/minmax(0,1fr)}.pic>svg{width:50%;max-height:80%;opacity:.45}
+.slot>.pic{display:grid;place-items:center;width:100%;height:100%;min-height:0;border-radius:12px;overflow:hidden}
+.pic{grid-template:minmax(0,1fr)/minmax(0,1fr)}.pic>svg{width:50%;max-height:80%;opacity:.5}
 .pic img{width:100%;height:100%;object-fit:contain;display:block}
-.pic img.whole{border-radius:8px;object-fit:cover}
-.slot>.ghost{grid-template:none;border:1.5px dashed #9a9789;color:#5c5a50;font-size:14px;align-content:center;gap:4px}
-.ghost svg{width:44px;height:44px;max-height:60%;opacity:.55}
-.lock{position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:center;z-index:1}
-.lock i{width:30px;height:30px;border-radius:50%;background:#ffffffd9;display:grid;place-items:center;color:#5c5a50}
-.lock svg{width:17px;height:17px}
-.lock[aria-pressed=true] i{background:#27457a;color:#fff}
-.why{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:15px}
-.why li::before{content:"";display:inline-block;width:14px;border-top:2px dashed var(--stitch);vertical-align:middle;margin-inline-end:8px}
-.why li.no{font-weight:700}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.field .btn{background:#ffffff24;color:#fff}.field .btn.go{background:var(--stitch);color:#1d1408}
-.ask{display:grid;gap:10px}
-input[type=text],input[type=search],input[type=number],input[type=date],select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 12px;font-size:16px}
+.pic img.whole{border-radius:10px;object-fit:cover}
+.board .pic img:not(.whole){filter:drop-shadow(0 5px 6px #0000002e)}
+.slot>.ghost{grid-template:none;align-content:center;justify-self:center;align-self:center;width:auto;height:auto;min-width:64px;min-height:64px;padding:8px;color:#161616b8;font-size:14px;gap:2px}
+.ghost svg{width:34px;height:34px;opacity:.75}
+.pinned{position:absolute;right:2px;top:2px;width:28px;height:28px;border-radius:50%;background:#161616;color:#fff;display:grid;place-items:center;pointer-events:none}.pinned svg{width:16px;height:16px}
+.acts{display:grid;grid-template-columns:52px 52px minmax(0,1fr) minmax(0,1.35fr);gap:8px;position:sticky;bottom:72px;background:var(--bg);padding:10px 0;z-index:3}
+.acts .btn{padding:0 6px;min-height:52px;border-radius:26px}
+.acts .mini{display:grid;place-content:center;justify-items:center;font-size:13px;line-height:1.2;gap:2px;min-height:52px;color:var(--ink)}.acts .mini svg{width:24px;height:24px}
+.acts .mini:not(.on)[data-a=saveFit] path{fill:none}
+.acts .mini.on{color:var(--hot);opacity:1}
+.why{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px}
+.why li{padding-inline-start:18px;position:relative}
+.why li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--line)}
+.why li.no::before{background:var(--hot)}
+.ask{display:grid;gap:12px}
+input[type=text],input[type=search],input[type=number],input[type=date],input[type=password],select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:9px 13px;font-size:16px}
+input[type=search]{border-color:transparent;background:var(--soft);border-radius:24px;padding-inline:18px}
 textarea{resize:vertical;min-height:74px}
+.icon{width:48px;height:48px;border-radius:24px;background:var(--soft);display:grid;place-items:center;flex:none;position:relative}.icon svg{width:22px;height:22px}
+.icon.on::after{content:"";position:absolute;right:3px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--hot)}
+.icon[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:759px){.fitv>div{display:contents}}
+.top+.seg.wide{margin-top:12px}.pack~.seg.wide{margin-bottom:8px}
+/* 歡迎 */
+.hello{background:#f6dc85;color:#161616;border-radius:22px;padding:26px 20px 22px;display:grid;gap:14px}
+.hello h1{font-size:34px}.hello .art{display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;justify-items:center;height:clamp(180px,30dvh,280px)}
+.hello .art svg{width:100%;height:100%;max-height:clamp(180px,30dvh,280px);stroke-width:1.1;overflow:visible}.hello .art svg path{fill:#fff}.hello .art svg:nth-child(odd){width:78%}
+.hello .btn{background:#ffffffa6}.hello .btn.go{background:#161616;color:#fff}
 /* 穿在我身上 */
-.views{margin-top:14px}.views+.stage,.views+.board{margin-top:12px}
-.stage{position:relative;margin:12px auto 0;overflow:hidden;border-radius:10px;background:var(--patch);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.stage.on{touch-action:none;outline:3px solid var(--stitch)}
+.stage{position:relative;margin:0 auto;overflow:hidden;border-radius:22px;background:var(--patch);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.stage.on{touch-action:none;outline:3px solid var(--hot)}
 .stage .me{width:100%;height:100%;display:block;pointer-events:none}
 .wearing{position:absolute;pointer-events:none;max-width:none;filter:drop-shadow(0 1px 2px #0005)}
-.tip{font-size:14px;color:#e3eaf7;margin-top:10px}
+.tip{font-size:14px;color:var(--mute);margin-top:8px}
 .mine{display:flex;gap:8px;overflow-x:auto;align-items:center;margin-top:10px;padding:3px}
-.mine>*{flex:none}.mine button:not(.chip){width:52px;height:68px;border-radius:6px;overflow:hidden;background:#ffffff24;font-size:24px;color:#fff}
-.mine img{width:100%;height:100%;object-fit:cover;display:block}.mine button[aria-pressed=true]:not(.chip){outline:3px solid var(--stitch)}
-.me0>div{padding:18px 12px;display:grid;gap:12px;justify-items:start}.me0 ul{margin:0;padding-inline-start:1.2em}
-.field .me0 .btn.go{background:#c4501a;color:#fff}
+.mine>*{flex:none}.mine button:not(.chip){width:52px;height:68px;border-radius:10px;overflow:hidden;background:var(--soft);font-size:24px}
+.mine img{width:100%;height:100%;object-fit:cover;display:block}.mine button[aria-pressed=true]:not(.chip){outline:3px solid var(--ink);outline-offset:-1px}
+.me0>div{padding:18px 8px;display:grid;gap:12px;justify-items:start}.me0 ul{margin:0;padding-inline-start:1.2em}.me0 .btn.go{background:#161616;color:#fff}
 .pose{overflow:visible;margin-top:0}.pose .me{border-radius:10px}
 .hd{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;touch-action:none;display:grid;place-items:center;cursor:grab}
-.hd::before{content:"";width:20px;height:20px;border-radius:50%;background:#f2a650;border:3px solid #fff;box-shadow:0 0 0 2px #16203a}
-.hd span{position:absolute;top:38px;background:#16203a;color:#fff;font-size:13px;line-height:1.5;padding:0 7px;border-radius:5px;white-space:nowrap;pointer-events:none}
+.hd::before{content:"";width:20px;height:20px;border-radius:50%;background:#ff5a3c;border:3px solid #fff;box-shadow:0 0 0 2px #161616}
+.hd span{position:absolute;top:38px;background:#161616;color:#fff;font-size:13px;line-height:1.5;padding:0 7px;border-radius:5px;white-space:nowrap;pointer-events:none}
 /* 衣櫃 */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px}
+.stick{position:sticky;top:0;background:var(--bg);z-index:3;padding:8px 0;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 10px}
 .card{text-align:start;display:block;width:100%}
-.card .pic{display:grid;place-items:center;aspect-ratio:3/4;background:var(--patch);color:var(--patchink);border-radius:8px;overflow:hidden;padding:6px;position:relative}
+.card .pic{display:grid;place-items:center;aspect-ratio:3/4;background:var(--patch);color:var(--patchink);border-radius:14px;overflow:hidden;padding:8px;position:relative}
 .card .pic:has(img.whole){padding:0}
 .card .pic>svg{width:50%;opacity:.45}
-.card b{display:block;font-weight:500;font-size:14px;line-height:1.35;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card small{color:var(--mute);font-size:13px}
-.tag{position:absolute;left:0;bottom:0;background:var(--deep);color:#fff;font-size:13px;padding:2px 9px;border-start-end-radius:8px}
-.card[aria-pressed=true] .pic{outline:4px solid var(--stitch)}
-.fav{position:absolute;right:6px;top:6px;width:20px;color:#c4501a}
+.card b{display:block;font-weight:700;font-size:14px;line-height:1.35;margin-top:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card small{color:var(--mute);font-size:13px;display:block;line-height:1.4}
+.tag{position:absolute;left:6px;bottom:6px;background:#161616;color:#fff;font-size:13px;line-height:1.5;padding:1px 9px;border-radius:11px}
+.card[aria-pressed=true] .pic{outline:4px solid var(--ink)}
+.fav{position:absolute;right:8px;top:8px;width:20px;color:#d2361f}
 .set{display:flex;gap:6px;overflow-x:auto}
-.set .pic{flex:none;width:66px;height:84px;background:var(--patch);color:var(--patchink);border-radius:6px;padding:4px;display:grid;place-items:center;overflow:hidden}
+.set>button{flex:none}
+.set .pic{flex:none;width:66px;height:84px;background:var(--patch);color:var(--patchink);border-radius:10px;padding:4px;display:grid;place-items:center;overflow:hidden}
 .set .pic svg{width:34px;opacity:.45}
-.day{padding:16px 0;border-bottom:1px solid var(--line);display:grid;gap:10px}
-.day header{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-.big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
-.big div{border-top:3px solid var(--denim);padding-top:8px;font-size:14px}
-.big b{display:block;font-size:30px;font-weight:900;line-height:1.1}
-.bar{display:grid;grid-template-columns:5em 1fr 2.5em;gap:10px;align-items:center;font-size:15px;min-height:30px}
-.bar i{height:14px;background:var(--denim);border-radius:3px;min-width:3px}
+.strip{background:var(--f);color:#161616;border-radius:16px;padding:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:4px}
+.strip .pic{display:grid;place-items:center;width:100%;height:96px;border-radius:8px;overflow:hidden}.strip .pic>svg{width:32px}
+.strip .pic img:not(.whole){filter:drop-shadow(0 3px 4px #0000002e)}
+.day{padding:16px 0 20px;border-bottom:1px solid var(--line);display:grid;gap:10px}.day:last-child{border:0}
+.day header{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.day header h2{flex:1}.day header .note{text-align:end}
+.day .row{flex-wrap:nowrap}.day .row>*{flex:1 1 0;padding-inline:8px}.day select{border-color:transparent;background-color:var(--soft);border-radius:24px;padding-inline-start:14px!important}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:26px}
+.big div{background:var(--soft);border-radius:16px;padding:14px 12px;font-size:14px;line-height:1.35}
+.big b{display:block;font-size:32px;font-weight:900;line-height:1.15}
+.bar{display:grid;grid-template-columns:4em 1fr 2em;gap:10px;align-items:center;font-size:15px;min-height:32px}
+.bar i{height:16px;background:var(--c,var(--ink));border-radius:8px;min-width:16px;border:1px solid #8885}
+.box{border-top:1px solid var(--line);padding:20px 0}.box:first-child{border:0;padding-top:4px}.box .row{margin-top:12px}.box p{margin-top:6px}
+/* 買前檢查、行李 */
+.buy{background:var(--f);color:#161616;padding:18px 16px;border-radius:18px;display:grid;gap:8px}.buy h2{font-size:26px;font-weight:900}.buy h3{font-size:15px;font-weight:700;margin-top:6px}.buy .set .pic{background:#ffffff8c}.buy .note{color:#3d3d3a}
+.pack{background:#b9d5f0;color:#161616;border-radius:22px;padding:20px 18px;display:grid;gap:10px;margin-bottom:14px}.pack h2{font-size:26px;font-weight:900}
+.pack .way{height:12px;border-radius:6px;background:#ffffff8c;overflow:hidden}.pack .way i{display:block;height:100%;background:#161616;border-radius:6px}
+.tick{display:flex;gap:14px;align-items:center;min-height:54px;border-bottom:1px solid var(--line);padding:5px 0;cursor:pointer}.tick input{width:26px;height:26px;flex:none;accent-color:var(--ink);margin:0}
+.tick>span{display:flex;gap:12px;align-items:center}.tick small{display:block;color:var(--mute);font-size:13px}.tick:has(:checked)>span{color:var(--mute);text-decoration:line-through}
+.thumb{width:46px;height:58px;background:var(--patch);color:var(--patchink);border-radius:9px;padding:3px;flex:none;overflow:hidden;display:grid}.thumb .pic{display:grid;place-items:center;width:100%;height:100%}
+.edit{background:#f6dc85;color:#161616;border-radius:24px;padding:4px 4px 4px 18px;margin-bottom:8px;flex-wrap:nowrap}.edit .btn{background:#ffffffa6;min-height:44px}
 /* 底部 */
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5}
-nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);height:68px}
-nav a,nav button{display:grid;place-content:center;justify-items:center;gap:2px;font-size:13px;color:var(--mute);text-decoration:none}
-nav svg{width:25px;height:25px}
-nav a[aria-current]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--stitch)}
-nav button{color:var(--go);font-weight:700}
-dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:100%;max-height:92%;margin:auto auto 0;border-radius:16px 16px 0 0;overflow:auto;overscroll-behavior:contain}
-dialog::backdrop{background:#0b1222a6}
-@media(min-width:700px){dialog{margin:auto;border-radius:12px}}
-dialog>.in{padding:0 18px 22px;display:grid;gap:16px}
-.bar0{position:sticky;top:0;background:var(--bg);z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;margin-bottom:-6px}
-.hero{height:min(300px,40vh);background:var(--patch);color:var(--patchink);border-radius:10px;padding:10px;display:grid;place-items:center;overflow:hidden}
+nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);height:72px}
+nav a,nav button{display:grid;place-content:center;justify-items:center;gap:1px;font-size:13px;color:var(--mute);text-decoration:none}
+nav svg{width:26px;height:26px}
+nav a[aria-current]{color:var(--ink);font-weight:700}nav a[aria-current] svg{stroke-width:4}
+nav button{color:var(--ink)}nav button i{width:54px;height:54px;border-radius:50%;background:var(--hot);color:var(--hotink);display:grid;place-items:center}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:100%;max-height:92%;margin:auto auto 0;border-radius:24px 24px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#000000a0}
+@media(min-width:700px){dialog{margin:auto;border-radius:24px}}
+dialog>.in{padding:0 18px 22px;display:grid;gap:18px}
+.bar0{position:sticky;top:0;background:var(--bg);z-index:4;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;margin-bottom:-8px}
+.foot{position:sticky;bottom:0;background:var(--bg);z-index:4;padding:12px 0 16px;margin-bottom:-22px;border-top:1px solid var(--line)}
+.hero{height:min(280px,34vh);background:var(--f,var(--patch));color:var(--patchink);border-radius:18px;padding:12px;display:grid;place-items:center;overflow:hidden}
 .hero .pic{width:100%;height:100%;min-height:0;display:grid;place-items:center}
 .hero img.whole{object-fit:contain}.hero svg{width:90px;opacity:.45}
 fieldset{border:0;margin:0;padding:0}
-legend,label.l{font-size:14px;color:var(--mute);margin-bottom:6px;padding:0;display:block}
+legend,label.l{font-size:14px;color:var(--mute);margin-bottom:7px;padding:0;display:block}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.toast{position:fixed;left:50%;translate:-50% 0;bottom:82px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px 8px 16px;display:flex;gap:10px;align-items:center;z-index:9;width:max-content;max-width:calc(100% - 32px);min-height:48px;font-size:15px}
+.toast{position:fixed;left:50%;translate:-50% 0;bottom:86px;background:var(--ink);color:var(--bg);border-radius:26px;padding:8px 10px 8px 20px;display:flex;gap:10px;align-items:center;z-index:9;width:max-content;max-width:calc(100% - 32px);min-height:52px;font-size:15px}
+.toast:not(:has(button)){padding-inline-end:20px}
 .toast button{font-weight:700;min-height:44px;padding:0 10px;text-decoration:underline;flex:none}
-.job .btn{flex:none}.job{background:var(--soft);padding:12px 16px;border-radius:8px;margin-bottom:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
-@media(min-width:760px){.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}.split>.board{margin-top:0}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
-@media(prefers-reduced-motion:no-preference){.board.new .slot{animation:drop .28s ease-out both}@keyframes drop{from{opacity:0;transform:translateY(-10px)}}}
+.job .btn{flex:none}.job{background:#f6dc85;color:#161616;padding:10px 10px 10px 18px;min-height:64px;border-radius:32px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center;line-height:1.4;font-size:15px}.job .btn{background:#161616;color:#fff}
+details summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700}details[open]>summary{margin-bottom:6px}.more>div{display:grid;gap:18px}
+@media(max-width:359px){.acts{grid-template-columns:44px 44px minmax(0,1fr) minmax(0,1.3fr);gap:4px}h1{font-size:26px}.acts .btn{font-size:15px}.seg>*{padding:0 10px}}
+@media(min-width:760px){.split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}.lay{height:clamp(380px,calc(100dvh - 260px),680px)}.acts{position:static}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.strip .pic{height:130px}.hello{grid-template-columns:1fr 1fr;align-items:center;padding:36px}.hello .art{grid-row:span 4;height:340px}.hello .art svg{max-height:340px}}
+@media(prefers-reduced-motion:no-preference){.board.new .slot{animation:drop .28s ease-out both}.board{transition:background .25s}@keyframes drop{from{opacity:0;transform:translateY(-10px)}}}
 </style>
 </head>
 <body>
@@ -150,7 +185,7 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;f
 <input type="file" id="lib" accept="image/*" multiple hidden><input type="file" id="bodies" accept="image/*" multiple hidden>
 <dialog id="dlg" aria-label="詳細內容"><div class="in" id="sheet"></div></dialog>
 <div id="toasts" role="status" aria-live="polite"></div>
-<script src="store.js"></script>
+<script src="store.js"></script><script src="cloud.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -197,6 +232,9 @@ closet:ic('<path d="M8 5h32v35H8Z M24 5v35M20 21v5M28 21v5M12 40v4M36 40v4"/>'),
 log:ic('<path d="M7 10h34v32H7Z M7 19h34M15 5v9M33 5v9M16 30l6 6 11-11"/>'),
 lock:ic('<path d="M11 21h26v21H11Z M16 21v-6a8 8 0 0 1 16 0v6"/>',' style="stroke-width:4"'),
 open:ic('<path d="M11 21h26v21H11Z M16 21v-6a8 8 0 0 1 15-3"/>',' style="stroke-width:4"'),
+cal:ic('<path d="M7 11h34v31H7Z M7 20h34M15 6v9M33 6v9M14 28h6M24 28h10M14 35h10"/>'),
+filter:ic('<path d="M6 14h22M38 14h4M6 34h6M22 34h20"/><circle cx="33" cy="14" r="5"/><circle cx="17" cy="34" r="5"/>'),
+no:ic('<circle cx="24" cy="24" r="17"/><path d="m12 12 24 24"/>'),
 heart:ic('<path d="M24 41C-6 22 12 0 24 14 36 0 54 22 24 41Z" fill="currentColor"/>')};
 
 /* ---------- 狀態 ---------- */
@@ -356,6 +394,8 @@ const lerp=(t,p)=>{if(t<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(t<
 const upNeed=t=>lerp(t,[[6,8.5],[10,7.5],[14,6],[18,4.5],[21,3.2],[24,2.2],[27,1.4],[30,1]]);
 const lowNeed=t=>lerp(t,[[8,3.8],[14,3.1],[20,2.5],[25,1.9],[29,1.1]]);
 function lastWorn(){const m={};for(const w of S.wears)for(const id of w.ids)if(w.date<=ymd()&&(!m[id]||w.date>m[id]))m[id]=w.date;return m}
+/* 排未來某天時：離那天最近的一次穿著隔幾天，前後都算 */
+function gaps(){const m={};for(const w of[...S.wears.filter(w=>w.date<=ymd()),...S.extra]){const d=Math.abs(diffDay(S.ref,w.date));for(const id of w.ids)if(m[id]===undefined||d<m[id])m[id]=d}return m}
 function wearCount(){const m={};for(const w of S.wears)if(w.date<=ymd())for(const id of w.ids)m[id]=(m[id]||0)+1;return m}
 const hue=n=>{const l=hexLab(COL[n][0]);return(Math.atan2(l[2],l[1])*180/Math.PI+360)%360};
 const HUE=Object.fromEntries(CN.map(n=>[n,hue(n)]));
@@ -375,8 +415,8 @@ function itemScore(i,lw){let s=0;
   if(S.rain&&i.noRain)s-=4;
   if(i.fav)s+=.5;
   const w={top:1,dress:1,bottom:.7,outer:.3,shoes:.25,bag:.1,acc:.2}[i.cat]||.2;
-  const d=lw[i.id]?daysAgo(lw[i.id]):null;
-  s+=d===null?.4*w:-w*(d<=1?4:d<=3?2.4:d<=7?1:0);
+  const d=S.ref?lw[i.id]??null:lw[i.id]?daysAgo(lw[i.id]):null;
+  s+=S.bias?S.bias(i):d===null?.4*w:-w*(d<=1?4:d<=3?2.4:d<=7?1:0);
   if(['shoes','acc'].includes(i.cat)){if(i.warm>=4&&S.temp>22)s-=4;if(i.cat==='shoes'&&i.warm===1&&S.temp<18)s-=2.5;if(i.cat==='acc'&&i.warm>=4&&S.temp<=15)s+=1}
   return s}
 const usable=i=>i&&CATS[i.cat]&&i.status==='ok';
@@ -387,7 +427,7 @@ const idsOf=f=>SLOTS.map(s=>f[s]).filter(Boolean);
 const keyOf=f=>idsOf(f).sort().join('|');
 const coreKey=f=>[f.top,f.bottom,f.dress].filter(Boolean).sort().join('|');
 function suggest(){
-  const lw=lastWorn(),pool={},sc={},no=new Set(S.set.dislikes||[]);
+  const lw=S.ref?gaps():lastWorn(),pool={},sc={},no=new Set(S.set.dislikes||[]);
   for(const s of SLOTS){pool[s]=S.items.filter(i=>i.cat===s&&usable(i));if(S.lock[s]&&!tryable(byId(S.fit[s])))delete S.lock[s];if(S.lock[s])pool[s]=[byId(S.fit[s])]}
   for(const i of S.items)sc[i.id]=itemScore(i,lw);
   const bases=[];
@@ -426,16 +466,19 @@ function reasons(f){
   const bad=a.filter(i=>i.occ?.length&&!i.occ.includes(S.occ));if(bad.length)r.push([`${bad.map(nameOf).join('、')}沒有標記適合「${S.occ}」`,1]);
   if(S.rain){const w=a.filter(i=>i.noRain);if(w.length)r.push([`下雨要注意：${w.map(nameOf).join('、')}怕淋濕`,1])}
   const wt=a.filter(isWant);if(wt.length)r.push([`${wt.map(nameOf).join('、')}還沒買，先試搭看看`]);
-  if(up&&!isWant(up)){const n=lw[up.id]?daysAgo(lw[up.id]):null;r.push(n===null?[`${nameOf(up)}還沒穿過`]:n<=3?[`${nameOf(up)}${agoText(n)}才穿過`,1]:[`${nameOf(up)}已經 ${n} 天沒穿`])}
+  const pt=!S.ref&&!S.edit&&planToday();if(pt&&[...pt.ids].sort().join('|')===keyOf(f))r.unshift(['這是你排好今天要穿的']);
+  if(up&&!isWant(up)&&!S.ref&&!S.edit){const n=lw[up.id]?daysAgo(lw[up.id]):null;r.push(n===null?[`${nameOf(up)}還沒穿過`]:n<=3?[`${nameOf(up)}${agoText(n)}才穿過`,1]:[`${nameOf(up)}已經 ${n} 天沒穿`])}
   return r}
 let sugSig='';
 function refresh(force){
   if(!S.ready.items||!S.occ)return;
-  const sig=JSON.stringify([S.items.map(i=>[i.id,i.cat,i.color,i.pat,i.warm,i.occ,i.noRain,i.status,i.fav]),S.wears.map(w=>[w.date,w.ids]),S.set.dislikes]);
+  const sig=JSON.stringify([S.items.map(i=>[i.id,i.cat,i.color,i.pat,i.warm,i.occ,i.noRain,i.status,i.fav]),S.wears.map(w=>[w.date,w.ids]),S.set.dislikes,S.set.plan?.days?.find(d=>d.date===ymd())?.ids]);
   if(!force&&sig===sugSig)return;sugSig=sig;
   const ids=idsOf(S.fit),valid=ids.length&&ids.every(i=>tryable(byId(i))&&S.fit[byId(i).cat]===i);
   const no=S.set.dislikes||[],mine=force?[]:S.sugs.filter(f=>f.why&&idsOf(f).every(i=>usable(byId(i)))&&!no.includes(coreKey(f)));
-  S.sugs=[...mine,...suggest()];
+  // 今天已經排好的那套放第一個，場合或溫度差太多就不硬套
+  const pt=!S.edit&&!Object.values(S.lock).some(Boolean)&&planToday(),pf=pt&&pt.occ===S.occ&&Math.abs(pt.temp-S.temp)<=4&&!no.includes(coreKey(fitOf(pt.ids)))?fitOf(pt.ids):null,L=suggest();
+  S.sugs=[...mine,...(pf?[pf,...L.filter(f=>keyOf(f)!==keyOf(pf))]:L)];
   const auto=!S.custom&&S.n===0&&!S.why&&!S.fit.why&&!Object.values(S.lock).some(Boolean);
   if(force||!valid||auto){const was=keyOf(S.fit);S.n=0;S.fit={...S.sugs[0]};S.custom=false;S.why=null;S.anim=was!==keyOf(S.fit)}
   else S.n=S.sugs.findIndex(f=>keyOf(f)===keyOf(S.fit));
@@ -445,14 +488,14 @@ function next(){
   if(!L.some(f=>keyOf(f)!==k))return toast(L.length?'以目前的衣服和條件，只配得出這一套。多拍幾件就有更多選擇。':'目前配不出整套。');
   do S.n=(S.n+1)%L.length;while(keyOf(L[S.n])===k);
   S.fit={...S.sugs[S.n]};S.custom=false;S.why=null;S.anim=true;paint()}
-async function weather(){
-  const city=$('#city')?.value||S.set.city;if(!CITY[city])return toast('先選你在哪個縣市。');
-  setS({city});S.wx='busy';paint();
+async function weather(auto){
+  auto=auto===true;const city=$('#city')?.value||S.set.city;if(!CITY[city])return auto||toast('先選你在哪個縣市。');
+  if(city!==S.set.city)setS({city});S.wx='busy';paint();
   try{const[la,lo]=CITY[city],r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=apparent_temperature,precipitation_probability&timezone=Asia%2FTaipei&forecast_days=1`,{signal:AbortSignal.timeout?.(12000)});
     if(!r.ok)throw 0;const h=(await r.json()).hourly,now=Math.min(new Date().getHours(),20),a=Math.max(8,now),b=Math.max(a+1,21),f=h.apparent_temperature.slice(a,b).filter(Number.isFinite),p=Math.max(0,...h.precipitation_probability.slice(a,b).filter(Number.isFinite));
-    if(!f.length)throw 0;const lo2=Math.round(Math.min(...f)),hi=Math.round(Math.max(...f));
+    if(!f.length)throw 0;if(S.edit){S.edit.was.temp=clamp(Math.round(f.reduce((x,y)=>x+y,0)/f.length),3,38);S.wx='';return paint()}const lo2=Math.round(Math.min(...f)),hi=Math.round(Math.max(...f));
     S.temp=clamp(Math.round(f.reduce((x,y)=>x+y,0)/f.length),3,38);S.rain=p>=50;S.wx=`${city}今天體感 ${lo2} 到 ${hi} 度，降雨機率最高 ${p}%`;setS({temp:S.temp,tempDay:ymd()});refresh(true)}
-  catch{S.wx='';toast('查不到天氣，請自己拉溫度。')}
+  catch{S.wx='';auto||toast('查不到天氣，請自己拉溫度。')}
   paint()}
 const setS=p=>{const c=!S.set._has;S.set={...S.set,...p,_has:1};const{_has,...d}=S.set;return save('settings','main',c?d:p,c)};
 
@@ -462,10 +505,10 @@ const pic=(i,big)=>`<span class="pic">${i&&src(i)?`<img src="${esc(assets.url(sr
 addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.c!==undefined)t.outerHTML=I[t.dataset.c]||I.pic},true);
 const chip=(act,v,label,on,x='')=>`<button class="chip" data-a="${act}" data-v="${esc(v)}" aria-pressed="${!!on}">${x}${esc(label)}</button>`;
 const dot=c=>COL[c]?`<span class="dot" style="background:${COL[c][0]}"></span>`:'';
-const PRIV='照片和紀錄只存在這台裝置的這個瀏覽器裡，不會上傳。換手機、清除瀏覽器資料或刪掉主畫面圖示前，請先備份。';
-function route(){const h=location.hash.slice(1);return['outfit','closet','log'].includes(h)?h:'outfit'}
-function drawNav(){const r=route(),a=(h,i,t)=>`<a href="#${h}" ${r===h?'aria-current="page"':''}>${I[i]}${t}</a>`;
-  $('#nav').innerHTML=a('outfit','fit','穿搭')+a('closet','closet','衣櫃')+`<button data-a="add">${I.cam}拍照加入</button>`+a('log','log','紀錄')}
+const PRIV='照片和紀錄只存在這台裝置的這個瀏覽器裡；只有你自己開了雲端自動備份，才會存一份到你的 GitHub 私人空間。換手機、清除瀏覽器資料或刪掉主畫面圖示前，請先備份。';
+function route(){const h=location.hash.slice(1);return['outfit','closet','log','plan','trip'].includes(h)?h:'outfit'}
+function drawNav(){const p=route(),r=p==='trip'?'plan':p,a=(h,i,t)=>`<a href="#${h}" ${r===h?'aria-current="page"':''}>${I[i]}${t}</a>`;
+  $('#nav').innerHTML=a('outfit','fit','今天')+a('plan','cal','排穿搭')+`<button data-a="add" aria-label="拍照加入"><i>${I.cam}</i></button>`+a('closet','closet','衣櫃')+a('log','log','紀錄')}
 let raf=0;
 function paint(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw()})}
 let composing=false,sliding=false;
@@ -481,69 +524,82 @@ function draw(){
   // 保留正在輸入的欄位
   const f=document.activeElement,keep=f?.id&&$('#view').contains(f)&&/INPUT|TEXTAREA/.test(f.tagName)?[f.id,f.value,f.type==='range'||f.type==='date'?null:f.selectionStart]:null;
   const slide=[...document.querySelectorAll('#view .slide')].map(e=>e.scrollLeft);
-  const r=route();$('#view').innerHTML=(S.stale?'<div class="wrap" style="padding-top:12px"><p class="warn">目前連不上，看到的可能不是最新資料。</p></div>':'')+(r==='closet'?vCloset():r==='log'?vLog():vFit());S.anim=false;
+  const r=route();$('#view').innerHTML=(S.stale?'<div class="wrap" style="padding-top:12px"><p class="warn">目前連不上，看到的可能不是最新資料。</p></div>':'')+(r==='closet'?vCloset():r==='log'?vLog():r==='plan'?vPlan():r==='trip'?vTrip():vFit());S.anim=false;
+  if(sheet?.live)sheet.live();
   document.querySelectorAll('#view .slide').forEach((e,i)=>e.scrollLeft=slide[i]||0);
   if(keep){const e=document.getElementById(keep[0]);if(e){e.value=keep[1];e.focus({preventScroll:true});if(keep[2]!=null)try{e.setSelectionRange(keep[2],keep[2])}catch{}}}
 }
+/* 每套衣服配一塊底色：避開跟衣服太像的顏色，衣服才跳得出來 */
+const FIELDS=['#f4c6cf','#b9d5f0','#f6dc85','#b9dfca','#d6c9f0','#f5c3a0'].map(h=>[h,hexLab(h)]);
+function fieldOf(ids){const a=ids.map(byId).filter(Boolean),L=FIELDS.filter(f=>a.every(i=>!LABS[i.color]||d2(LABS[i.color],f[1])>484)),P=L.length?L:FIELDS;let h=7;for(const c of a.filter(i=>['top','bottom','dress'].includes(i.cat)).map(i=>i.id).sort().join())h=(h*31+c.charCodeAt(0))>>>0;return P[h%P.length][0]}
+const tint=ids=>`style="--f:${fieldOf(ids)}"`;
+const seg=(act,o,v,x='')=>`<div class="seg ${x}" role="group">${o.map(([k,l])=>`<button data-a="${act}" data-v="${k}" aria-pressed="${k===v}">${l}</button>`).join('')}</div>`;
+const planTabs=()=>`<div class="seg">${[['plan','一週'],['trip','行李']].map(([h,l])=>`<a href="#${h}" ${route()===h?'aria-current="page"':''}>${l}</a>`).join('')}</div>`;
 function vFit(){
   const have=c=>S.items.some(i=>i.cat===c&&!isWant(i)),any=S.items.length;
   const f=S.fit,ids=idsOf(f),d=new Date,wt=ids.some(i=>isWant(byId(i)));
   const can=(have('top')&&have('bottom'))||have('dress')||wt;
-  const slot=(s,label)=>{const i=byId(f[s]);return`<div class="slot" style="grid-area:${s}">${i?`<button class="pic" style="display:grid" data-a="slot" data-v="${s}" aria-label="${CATS[s]}：${esc(nameOf(i))}，點一下更換">${pic(i,1)}</button><button class="lock" data-a="lock" data-v="${s}" aria-pressed="${!!S.lock[s]}" aria-label="固定這件${CATS[s]}"><i>${S.lock[s]?I.lock:I.open}</i></button>`:`<button class="pic ghost" data-a="${any?'slot':'add'}" data-v="${s}">${I[s]}<span>${label||CATS[s]}</span></button>`}</div>`};
+  if(!can)return`<section class="field"><div class="wrap"><div class="hello"><div class="art" aria-hidden="true">${I.outer}${I.top}${I.bottom}</div><h1>${any?'還差一點就能配':'把衣服拍進來，每天幫你配好'}</h1><p>${any?`再加一件${have('top')?'下身':have('bottom')?'上衣':'上衣和一件下身，或一件洋裝'}，就能開始配穿搭。`:'先拍幾件衣服進來：1 件上衣、1 件下身就能開始。平鋪在素色床單或地板上拍，去背效果最好。'}</p><div class="row grow"><button class="btn go" data-a="cam">${I.cam}拍照</button><button class="btn" data-a="lib">${I.pic}從相簿選</button></div></div></div></section><div class="wrap sec"><p class="note">${PRIV}</p></div>`;
+  const slot=s=>{const i=byId(f[s]);return`<div class="slot" style="grid-area:${s}">${i?`<button class="pic" data-a="slot" data-v="${s}" aria-label="${CATS[s]}：${esc(nameOf(i))}，點一下更換">${pic(i,1)}</button>${S.lock[s]?`<span class="pinned" aria-label="已固定">${I.lock}</span>`:''}`:`<button class="pic ghost" data-a="slot" data-v="${s}">${I[s]}<span>加${CATS[s]}</span></button>`}</div>`};
   const one=!!f.dress;
-  const board=`<div class="board ${S.anim?'new':''}"><div class="lay ${one?'one':''}">${slot('outer')}${one?slot('dress'):slot('top')+slot('bottom')}${slot('acc')}${slot('shoes')}${slot('bag')}</div></div>`;
+  const board=`<div class="board ${S.anim?'new':''}" ${tint(ids)}><div class="lay ${one?'one':''}">${slot('outer')}${one?slot('dress'):slot('top')+slot('bottom')}${slot('acc')}${slot('shoes')}${slot('bag')}</div></div>`;
   const today=S.wears.some(w=>w.date===ymd()&&[...w.ids].sort().join('|')===keyOf(f)),saved=S.fits.find(x=>[...x.ids].sort().join('|')===keyOf(f));
-  const head=`<div class="top"><h1>今天穿什麼</h1><p>${d.getMonth()+1} 月 ${d.getDate()} 日<br>星期${'日一二三四五六'[d.getDay()]}</p></div>`;
-  if(!can)return`<section class="field"><div class="wrap split">${board}<div><h1 style="margin:18px 0 10px">${any?'還差一點就能配':'先拍幾件衣服進來'}</h1><p>${any?`再加一件${have('top')?'下身':have('bottom')?'上衣':'上衣和一件下身，或一件洋裝'}，就能開始配穿搭。`:'拍 1 件上衣、1 件下身就能開始配。平鋪在素色床單或地板上拍，去背效果最好。'}</p><div class="row grow" style="margin-top:18px"><button class="btn go" data-a="cam">${I.cam}拍照</button><button class="btn" data-a="lib">${I.pic}從相簿選</button></div></div></div></section><div class="wrap sec"><p class="note">${PRIV}</p></div>`;
-  const ctx=`<div class="temp"><output id="tOut">${S.temp}°</output><input type="range" id="temp" min="3" max="38" value="${S.temp}" aria-label="體感溫度"><button class="chip" data-a="rain" aria-pressed="${S.rain}">會下雨</button></div>
-  <div class="chips slide" role="group" aria-label="場合">${OCC.map(o=>chip('occ',o,o,S.occ===o)).join('')}</div>`;
-  const rs=ids.length?reasons(f):[];
-  return`<section class="field"><div class="wrap">${head}<div class="split"><div>${ctx}<div class="chips views" role="group" aria-label="看法">${chip('view','flat','平鋪看',S.set.view!=='me')}${chip('view','me','穿在我身上',S.set.view==='me')}</div>${ids.length?S.set.view==='me'?vMe():board:'<p class="board">這個條件下配不出整套。可能衣服都在洗，或標成「不搭」了。換個場合，或到衣櫃看看「洗衣中」。</p>'}</div>
-  <div><ul class="why">${rs.map(x=>`<li ${x[1]?'class="no"':''}>${esc(x[0])}</li>`).join('')}</ul>
-  <div class="acts"><button class="btn go" data-a="wear" ${ids.length&&!today&&!wt?'':'disabled'}>${wt?'有還沒買的':today?'今天已記錄':'今天穿這套'}</button><button class="btn" data-a="next">換一套</button>
-  <button class="btn" data-a="saveFit" ${ids.length&&!saved?'':'disabled'}>${saved?'已收藏':'收藏'}</button><button class="btn" data-a="nope" ${coreKey(f)?'':'disabled'}>這組不搭</button></div>
-  ${S.set.view==='me'?'':'<p style="margin-top:12px;font-size:14px;color:#e3eaf7">點衣服可以換成別件。按鎖頭會固定那一件，再換其他的。</p>'}</div></div></div></section>
-  <div class="wrap sec ask"><h2>不知道幾度？</h2><div class="row"><select id="city" style="flex:1 1 150px;width:auto" aria-label="縣市"><option value="">選縣市</option>${Object.keys(CITY).map(c=>`<option ${S.set.city===c?'selected':''}>${c}</option>`).join('')}</select><button class="btn" data-a="weather" ${S.wx==='busy'?'disabled':''}>${S.wx==='busy'?'查詢中…':'查今天天氣'}</button></div>${S.wx&&S.wx!=='busy'?`<p>${esc(S.wx)}</p>`:''}</div>`;
+  const views=seg('view',[['flat','平鋪'],['me','穿我身上']],S.set.view==='me'?'me':'flat'),rs=ids.length?reasons(f):[];
+  const cond=`<button class="cond" data-a="cond" aria-label="改溫度和場合"><b>${S.temp}°</b><span>${esc(S.occ)}${S.rain?'，會下雨':''}<br><span class="note">${esc(S.wx==='busy'?'正在查天氣…':S.wx?S.set.city+'今天的天氣':'體感溫度')}</span></span><i>改</i></button>`;
+  return`<section class="field"><div class="wrap">${editBar()||`<div class="top"><div><h1>今天穿什麼</h1><p>${d.getMonth()+1} 月 ${d.getDate()} 日 星期${'日一二三四五六'[d.getDay()]}</p></div>${views}</div>`}<div class="split fitv"><div>${S.edit?`<div style="margin-bottom:10px">${views}</div>`:cond}${ids.length?S.set.view==='me'?vMe():board:'<p class="board">這個條件下配不出整套。可能衣服都在洗，或標成「不搭」了。換個場合，或到衣櫃看看「洗衣中」。</p>'}</div>
+  <div><div class="acts"><button class="mini ${saved?'on':''}" data-a="saveFit" ${ids.length&&!saved?'':'disabled'}>${I.heart}${saved?'已收藏':'收藏'}</button><button class="mini" data-a="nope" ${coreKey(f)?'':'disabled'}>${I.no}不搭</button><button class="btn" data-a="next">換一套</button>${S.edit?`<button class="btn go" data-a="editSave" ${ids.length&&!wt?'':'disabled'}>${wt?'有還沒買的':'存回這天'}</button>`:`<button class="btn go" data-a="wear" ${ids.length&&!today&&!wt?'':'disabled'}>${wt?'有還沒買的':today?'今天已記錄':'今天穿這套'}</button>`}</div>
+  <ul class="why">${rs.map(x=>`<li ${x[1]?'class="no"':''}>${esc(x[0])}</li>`).join('')}</ul>${S.set.view==='me'?'':'<p class="note" style="margin-top:10px">點衣服可以換成別件，或固定那一件再換其他的。</p>'}</div></div></div></section>`;
 }
-const card=(i,lw,act='item',on)=>`<button class="card" data-a="${act}" data-v="${esc(i.id)}" ${on!==undefined?`aria-pressed="${on}"`:''}><span class="pic">${pic(i).replace(/^<span class="pic">|<\/span>$/g,'')}${i.fav?`<span class="fav">${I.heart}</span>`:''}${i.review?'<span class="tag">待確認</span>':i.status!=='ok'?`<span class="tag">${STAT[i.status]}</span>`:''}</span><b>${esc(nameOf(i))}</b><small>${lw[i.id]?agoText(daysAgo(lw[i.id]))+'穿過':isWant(i)?(i.price?Number(i.price).toLocaleString()+' 元':'還沒買'):'還沒穿過'}</small></button>`;
+/* 會跟著資料更新的小視窗 */
+function openLive(t,fn){const run=()=>{const h=fn();if(sheet.html===h)return;const a=document.activeElement,k=$('#sheet').contains(a)?a.id?'#'+a.id:a.dataset.a?`[data-a="${a.dataset.a}"][data-v="${CSS.escape(a.dataset.v||'')}"]`:'':'',y=$('#dlg').scrollTop;sheet.html=h;$('#sheet').innerHTML=h;$('#dlg').scrollTop=y;if(k)$('#sheet '+k)?.focus({preventScroll:true})};
+  const h=fn();openSheet(h,{t,html:h,live:run})}
+const condSheet=()=>openLive('cond',()=>`${bar0('今天的條件')}<div class="temp"><output id="tOut">${S.temp}°</output><input type="range" id="temp" min="3" max="38" value="${S.temp}" aria-label="體感溫度"></div>
+  <div class="row" style="flex-wrap:nowrap"><select id="city" style="flex:1" aria-label="縣市"><option value="">選縣市</option>${Object.keys(CITY).map(c=>`<option ${S.set.city===c?'selected':''}>${c}</option>`).join('')}</select><button class="btn" style="flex:none" data-a="weather" ${S.wx==='busy'?'disabled':''}>${S.wx==='busy'?'查詢中…':'查今天天氣'}</button></div>
+  <p class="note">${S.wx&&S.wx!=='busy'?esc(S.wx)+'。':'選好縣市查一次，之後每天打開會自動查。'}</p><div class="chips">${chip('rain','','會下雨',S.rain)}</div>
+  <fieldset><legend>今天的場合</legend><div class="chips">${OCC.map(o=>chip('occ',o,o,S.occ===o)).join('')}</div></fieldset>`);
+const filterSheet=()=>openLive('filter',()=>`${bar0('排序和篩選')}<fieldset><legend>排序</legend><div class="chips">${[['new','最近加入'],['old','最久沒穿'],['most','最常穿'],['color','照顏色']].map(o=>chip('sortBy',o[0],o[1],S.sort===o[0])).join('')}</div></fieldset><fieldset><legend>只看</legend><div class="chips">${[['ok','全部'],['wash','洗衣中'],['away','收起來'],['review','待確認']].map(o=>chip('statBy',o[0],o[1],S.stat===o[0])).join('')}</div></fieldset>`);
+const card=(i,lw,act='item',on)=>`<button class="card" data-a="${act}" data-v="${esc(i.id)}" ${on!==undefined?`aria-pressed="${on}"`:''}><span class="pic">${pic(i).replace(/^<span class="pic">|<\/span>$/g,'')}${i.fav?`<span class="fav">${I.heart}</span>`:''}${i.review?'<span class="tag">待確認</span>':i.status!=='ok'?`<span class="tag">${STAT[i.status]}</span>`:''}</span><b>${esc(nameOf(i))}</b><small>${lw[i.id]?agoText(daysAgo(lw[i.id]))+'穿過':isWant(i)?buyShort(i):'還沒穿過'}</small></button>`;
 function vCloset(){
   const lw=lastWorn(),wc=wearCount(),own=S.items.filter(i=>!isWant(i)),nw=S.items.length-own.length,n=c=>own.filter(i=>i.cat===c).length;
   const wash=S.items.filter(i=>i.status==='wash').length,rev=S.items.filter(i=>i.review).length;
   let L=S.items.filter(i=>(S.cat==='want'?isWant(i):!isWant(i)&&(S.cat==='all'||i.cat===S.cat))&&(S.stat==='ok'||(S.stat==='review'?i.review:i.status===S.stat)));
   const q=S.q.trim().toLowerCase();if(q)L=L.filter(i=>[nameOf(i),i.color,i.color2,i.brand,i.pat,i.note,CATS[i.cat],...(i.occ||[])].join(' ').toLowerCase().includes(q));
   L.sort({new:(a,b)=>(b.review||0)-(a.review||0)||b.at-a.at,old:(a,b)=>(lw[a.id]||'').localeCompare(lw[b.id]||''),most:(a,b)=>(wc[b.id]||0)-(wc[a.id]||0),color:(a,b)=>CN.indexOf(a.color)-CN.indexOf(b.color)}[S.sort]);
-  const nb=S.items.length-(S.set.bakN||0),due=!total&&S.items.length>=8&&(nb>=15||(S.set.bakAt?daysAgo(S.set.bakAt)>=30:true));
-  return`<section class="field"><div class="wrap"><div class="top" style="margin:0"><h1>衣櫃</h1><p>共 ${own.length} 件${wash?`，${wash} 件在洗`:''}</p></div></div></section>
-  <div class="wrap sec">${total?`<div class="job"><span>正在處理照片，${done} / ${total} 張完成。處理完再關掉頁面。</span></div>`:''}
-  ${due?'<div class="job"><span>資料只在這台裝置裡，備份一下比較安心</span><button class="btn" data-a="backup">備份</button></div>':''}
-  ${rev&&!total?`<div class="job"><span>${rev} 件待確認，點一下分類和款式就好</span><button class="btn go" data-a="sort">開始整理</button></div>`:''}
-  ${S.items.length?`<div class="chips slide">${chip('cat','all','全部',S.cat==='all')}${Object.keys(CATS).filter(n).map(c=>chip('cat',c,CATS[c]+' '+n(c),S.cat===c)).join('')}${nw?chip('cat','want','想買 '+nw,S.cat==='want'):''}</div>
-  <div class="row" style="margin:12px 0 18px"><input type="search" id="q" style="flex:2 1 150px;width:auto" placeholder="找名稱、顏色、品牌" value="${esc(S.q)}" aria-label="搜尋衣櫃">
-  <select id="sort" style="flex:1 1 130px;width:auto" aria-label="排序">${[['new','最近加入'],['old','最久沒穿'],['most','最常穿'],['color','照顏色']].map(o=>`<option value="${o[0]}" ${S.sort===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
-  <select id="stat" style="flex:1 1 130px;width:auto" aria-label="狀態">${[['ok','所有狀態'],['wash','洗衣中'],['away','收起來'],['review','待確認']].map(o=>`<option value="${o[0]}" ${S.stat===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+  const nb=S.items.length-(S.set.bakN||0),due=!cloud.on&&!total&&S.items.length>=8&&(nb>=15||(S.set.bakAt?daysAgo(S.set.bakAt)>=30:true));
+  // 一次只提醒一件最要緊的事
+  const job=total?`<div class="job"><span>正在處理照片，${done} / ${total} 張完成。處理完再關掉頁面。</span></div>`
+    :rev?`<div class="job"><span>${rev} 件待確認，點一下分類和款式就好</span><button class="btn" data-a="sort">開始整理</button></div>`
+    :cloud.on&&cloud.info.err&&!['offline','limit','race','other'].includes(cloud.info.err)?`<div class="job"><span>雲端備份停住了：${esc(CERR[cloud.info.err])}</span><button class="btn" data-a="${cloud.info.err==='conflict'?'cloudAsk':'cloudSet'}">處理</button></div>`
+    :due?'<div class="job"><span>資料只在這台裝置裡，備份一下比較安心</span><button class="btn" data-a="backup">備份</button></div>':'';
+  return`<section class="field"><div class="wrap"><div class="top"><h1>衣櫃</h1><p>共 ${own.length} 件${wash?`，${wash} 件在洗`:''}</p></div></div></section>
+  <div class="wrap sec">${job}
+  ${S.items.length?`<div class="stick"><div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><input type="search" id="q" placeholder="找名稱、顏色、品牌" value="${esc(S.q)}" aria-label="搜尋衣櫃"><button class="icon ${S.sort!=='new'||S.stat!=='ok'?'on':''}" data-a="filter" aria-label="排序和篩選">${I.filter}</button></div>
+  <div class="chips slide">${chip('cat','all','全部',S.cat==='all')}${Object.keys(CATS).filter(n).map(c=>chip('cat',c,CATS[c]+' '+n(c),S.cat===c)).join('')}${nw?chip('cat','want','想買 '+nw,S.cat==='want'):''}</div></div>
   ${S.stat==='wash'&&wash?'<button class="btn go" data-a="washed" style="margin-bottom:16px">全部洗好了</button>':''}
-  ${L.length?`<div class="grid">${L.map(i=>card(i,lw)).join('')}</div>`:S.cat==='want'&&!nw?'<p>想買的都處理完了。</p>':'<p>沒有符合的單品。</p>'}`:`<h2>衣櫃還是空的</h2><p style="margin:6px 0 16px">可以一次選很多張照片。一張照片拍一件，去背和配穿搭才會準。</p><div class="row"><button class="btn go" data-a="cam">${I.cam}拍照</button><button class="btn" data-a="lib">${I.pic}從相簿選</button></div>`}</div>`}
-const setRow=ids=>`<div class="set">${ids.map(id=>{const i=byId(id);return i?`<button data-a="item" data-v="${esc(id)}" aria-label="${esc(nameOf(i))}">${pic(i)}</button>`:'<span class="pic note" style="font-size:13px">已刪除</span>'}).join('')}</div>`;
+  ${L.length?`<div class="grid">${L.map(i=>card(i,lw)).join('')}</div>`:S.cat==='want'&&!nw?'<p>想買的都處理完了。</p>':'<p>沒有符合的單品。</p>'}`:`<div class="hello"><div class="art" aria-hidden="true">${I.shoes}${I.dress}${I.bag}</div><h2>衣櫃還是空的</h2><p>可以一次選很多張照片。一張照片拍一件，去背和配穿搭才會準。</p><div class="row grow"><button class="btn go" data-a="cam">${I.cam}拍照</button><button class="btn" data-a="lib">${I.pic}從相簿選</button></div></div>`}</div>`}
+const setRow=ids=>{const o=ids.map(id=>[id,byId(id)]).sort((a,b)=>SLOTS.indexOf(a[1]?.cat)-SLOTS.indexOf(b[1]?.cat));return`<div class="strip" ${tint(ids)}>${o.map(([id,i])=>i?`<button data-a="item" data-v="${esc(id)}" aria-label="${esc(nameOf(i))}">${pic(i)}</button>`:'<span class="pic" style="font-size:13px">已刪除</span>').join('')}</div>`};
 function vLog(){
   const t=S.logTab;let b='';
   if(t==='wear'){const W=[...S.wears].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
-    b=W.length?W.slice(0,120).map(w=>{const d=pd(w.date);return`<article class="day"><header><h2>${d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+' 年 ':''}${d.getMonth()+1} 月 ${d.getDate()} 日（${'日一二三四五六'[d.getDay()]}）</h2><span class="note">${esc([w.occ,w.temp!=null?w.temp+'°':''].filter(Boolean).join('，'))}</span></header>${setRow(w.ids)}<div class="row"><button class="btn" data-a="again" data-v="${esc(w.id)}">再穿一次</button><button class="btn" data-a="wdate" data-v="${esc(w.id)}">改日期</button><button class="btn bad" data-a="wdel" data-v="${esc(w.id)}">刪除</button></div></article>`}).join(''):'<p>還沒有紀錄。在「穿搭」按「今天穿這套」，就會記在這裡，之後會自動避開剛穿過的。</p>'}
+    b=W.length?W.slice(0,120).map(w=>{const d=pd(w.date);return`<article class="day"><header><h2>${d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+' 年 ':''}${d.getMonth()+1} 月 ${d.getDate()} 日（${'日一二三四五六'[d.getDay()]}）</h2><span class="note">${esc([w.occ,w.temp!=null?w.temp+'°':''].filter(Boolean).join('，'))}</span></header>${setRow(w.ids)}<div class="row"><button class="btn" data-a="again" data-v="${esc(w.id)}">再穿一次</button><button class="btn" data-a="wdate" data-v="${esc(w.id)}">改日期</button><button class="btn bad" data-a="wdel" data-v="${esc(w.id)}">刪除</button></div></article>`}).join(''):'<p>還沒有紀錄。在「今天」按「今天穿這套」，就會記在這裡，之後會自動避開剛穿過的。</p>'}
   if(t==='saved')b=S.fits.length?[...S.fits].sort((a,b)=>b.at-a.at).map(x=>`<article class="day"><header><h2>${esc(x.occ||'收藏')}</h2></header>${setRow(x.ids)}<div class="row"><button class="btn" data-a="again" data-v="${esc(x.id)}">拿出來穿</button><button class="btn bad" data-a="fdel" data-v="${esc(x.id)}">取消收藏</button></div></article>`).join(''):'<p>還沒有收藏。看到喜歡的穿搭按「收藏」，就會放在這裡。</p>';
-  if(t==='stat')b=vStat();
-  return`<section class="field"><div class="wrap"><div class="top"><h1>紀錄</h1></div><div class="chips">${chip('logTab','wear','穿過的',t==='wear')}${chip('logTab','saved','收藏',t==='saved')}${chip('logTab','stat','統計和設定',t==='stat')}</div></div></section><div class="wrap sec">${b}</div>`}
+  if(t==='stat')b=vStat();if(t==='set')b=vSet();
+  return`<section class="field"><div class="wrap"><div class="top"><h1>紀錄</h1></div>${seg('logTab',[['wear','穿過'],['saved','收藏'],['stat','統計'],['set','設定']],t,'wide')}</div></section><div class="wrap sec">${b}</div>`}
 function vStat(){
   const wc=wearCount(),lw=lastWorn(),A=S.items.filter(i=>!isWant(i)),never=A.filter(i=>!wc[i.id]),idle=A.filter(i=>lw[i.id]&&daysAgo(lw[i.id])>=60);
   const cnt=k=>{const m={};A.forEach(i=>{if(i[k])m[i[k]]=(m[i[k]]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
-  const bars=(e,l=x=>x)=>{const m=Math.max(1,...e.map(x=>x[1]));return e.map(([k,n])=>`<div class="bar"><span>${esc(l(k))}</span><i style="width:${n/m*100}%"></i><b>${n}</b></div>`).join('')};
+  const bars=(e,l=x=>x)=>{const m=Math.max(1,...e.map(x=>x[1]));return e.map(([k,n])=>`<div class="bar"><span>${esc(l(k))}</span><i style="width:${n/m*100}%${COL[k]?';--c:'+COL[k][0]:''}"></i><b>${n}</b></div>`).join('')};
   const top=A.filter(i=>wc[i.id]).sort((a,b)=>wc[b.id]-wc[a.id]).slice(0,6);
   const cpw=A.filter(i=>i.price>0&&wc[i.id]).map(i=>[i,i.price/wc[i.id]]).sort((a,b)=>a[1]-b[1]).slice(0,5);
-  const dl=(S.set.dislikes||[]).length;
   return`<div class="big"><div><b>${A.length}</b>件單品</div><div><b>${new Set(S.wears.filter(w=>w.date<=ymd()).map(w=>w.date)).size}</b>天有紀錄</div><div><b>${never.length}</b>件還沒穿過</div></div>
-  ${top.length?`<h2>最常穿</h2><div class="grid" style="margin:10px 0 24px">${top.map(i=>card(i,lw)).join('')}</div>`:''}
-  ${idle.length?`<h2>超過 60 天沒穿</h2><div class="grid" style="margin:10px 0 24px">${idle.slice(0,12).map(i=>card(i,lw)).join('')}</div>`:''}
-  ${A.length?`<h2>各類件數</h2><div style="margin:8px 0 24px">${bars(cnt('cat'),k=>CATS[k])}</div><h2>顏色分布</h2><div style="margin:8px 0 24px">${bars(cnt('color'))}</div>`:''}
-  ${cpw.length?`<h2>平均每穿一次花多少</h2><div style="margin:8px 0 24px">${cpw.map(([i,v])=>`<p>${esc(nameOf(i))}：${Math.round(v).toLocaleString()} 元（穿過 ${wc[i.id]} 次）</p>`).join('')}</div>`:''}
-  <h2>備份</h2><p style="margin:6px 0 10px">${S.set.bakAt?'上次備份：'+agoText(daysAgo(S.set.bakAt)):'還沒有備份過。'}備份檔包含衣服照片、全身照和所有紀錄，存到雲端硬碟或電腦最保險。</p><div class="row"><button class="btn go" data-a="backup" ${A.length?'':'disabled'}>備份</button><button class="btn" data-a="restore">從備份還原</button></div><h2 style="margin-top:24px">設定</h2><div class="row" style="margin:10px 0">${downloads&&A.length?'<button class="btn" data-a="csv">下載衣櫃清單（Excel 可開）</button>':''}${dl?`<button class="btn" data-a="undislike">清除 ${dl} 組「不搭」</button>`:''}${assets?'<button class="btn" data-a="usage">看照片用了多少空間</button>':''}</div><p class="note">${PRIV}</p>`}
+  ${top.length?`<h2>最常穿</h2><div class="grid" style="margin:10px 0 28px">${top.map(i=>card(i,lw)).join('')}</div>`:''}
+  ${idle.length?`<h2>超過 60 天沒穿</h2><div class="grid" style="margin:10px 0 28px">${idle.slice(0,12).map(i=>card(i,lw)).join('')}</div>`:''}
+  ${A.length?`<div class="split"><div><h2>各類件數</h2><div style="margin:8px 0 28px">${bars(cnt('cat'),k=>CATS[k])}</div></div><div><h2>顏色分布</h2><div style="margin:8px 0 28px">${bars(cnt('color'))}</div></div></div>`:''}
+  ${cpw.length?`<h2>平均每穿一次花多少</h2><div style="margin:8px 0 24px">${cpw.map(([i,v])=>`<p>${esc(nameOf(i))}：${Math.round(v).toLocaleString()} 元（穿過 ${wc[i.id]} 次）</p>`).join('')}</div>`:''}`}
+function vSet(){
+  const A=S.items.length,dl=(S.set.dislikes||[]).length;
+  return`<section class="box">${vCloud()}</section><section class="box"><h2>自己存一份</h2><p>${S.set.bakAt?'上次備份：'+agoText(daysAgo(S.set.bakAt)):'還沒有備份過。'}備份檔包含衣服照片、全身照和所有紀錄，存到雲端硬碟或電腦最保險。</p><div class="row"><button class="btn" data-a="backup" ${A?'':'disabled'}>備份</button><button class="btn" data-a="restore">從備份還原</button></div></section>
+  <section class="box"><h2>其他</h2><div class="row">${downloads&&A?'<button class="btn" data-a="csv">下載衣櫃清單（Excel 可開）</button>':''}${dl?`<button class="btn" data-a="undislike">清除 ${dl} 組「不搭」</button>`:''}${assets?'<button class="btn" data-a="usage">看照片用了多少空間</button>':''}</div><p class="note" style="margin-top:14px">${PRIV}</p></section>`}
 
 /* ---------- 穿在我身上 ---------- */
 // 座標：x、y 都以照片寬度為 1。微調量以肩寬為 1，換一張照片也能沿用。
@@ -586,12 +642,12 @@ function layer(i,b){
 const frame=(b,vh)=>`aspect-ratio:${b.w}/${b.h};width:min(100%,calc(${vh}vh*${(b.w/b.h).toFixed(4)}))`;
 function vMe(){
   const b=bodyNow();
-  if(!b)return`<div class="board me0"><div><h2>放一張你的全身照</h2><ul><li>正面站直，從頭到腳都入鏡</li><li>手稍微離開身體</li><li>穿貼身的衣服，寬鬆的會從旁邊露出來</li></ul><p>可以一次選很多張，不同姿勢都行。照片只存在這台裝置，不會上傳。</p><button class="btn go" data-a="bodyAdd">${I.pic}選全身照</button></div></div>`;
+  if(!b)return`<div class="board me0"><div><h2>放一張你的全身照</h2><ul><li>正面站直，從頭到腳都入鏡</li><li>手稍微離開身體</li><li>穿貼身的衣服，寬鬆的會從旁邊露出來</li></ul><p>可以一次選很多張，不同姿勢都行。照片存在這台裝置；有開雲端自動備份的話，也會存一份到你的私人空間。</p><button class="btn go" data-a="bodyAdd">${I.pic}選全身照</button></div></div>`;
   const W=worn();if(sel&&!W.some(i=>i.id===sel))sel=null;
   const i=byId(sel),a=i&&adjOf(b,sel),t=(v,l)=>`<button class="chip" data-a="tune" data-v="${v}">${l}</button>`;
   const raw=W.filter(x=>!(x.cutLv&&x.cut));
-  return`<div class="stage ${sel?'on':''}" id="stage" tabindex="0" role="group" aria-label="穿在我身上，選一件後可以拖動，也可以用方向鍵移動" style="${frame(b,66)}"><img class="me" draggable="false" alt="我的全身照" src="${esc(assets.url(b.img))}">${W.map(x=>layer(x,b)).join('')}</div>
-  <div class="chips slide" role="group" aria-label="選一件來調整" style="margin-top:12px">${W.map(x=>chip('pick',x.id,nameOf(x),x.id===sel)).join('')}</div>
+  return`<div class="stage ${sel?'on':''}" id="stage" tabindex="0" role="group" aria-label="穿在我身上，選一件後可以拖動，也可以用方向鍵移動" style="${frame(b,54)}"><img class="me" draggable="false" alt="我的全身照" src="${esc(assets.url(b.img))}">${W.map(x=>layer(x,b)).join('')}</div>
+  <div class="chips slide" role="group" aria-label="選一件來調整" style="margin-top:10px">${W.map(x=>chip('pick',x.id,nameOf(x),x.id===sel)).join('')}</div>
   ${i?`<div class="chips slide" role="group" aria-label="調整" style="margin-top:8px">${t('hide',a.hide?'顯示':'先不顯示')}${a.hide?'':t('big','放大')+t('small','縮小')+t('wide','變寬')+t('slim','變窄')+t('left','左轉')+t('right','右轉')+(i.cat==='outer'?t('open',a.open===false?'敞開':'扣起來'):'')+t('reset','重設')}<button class="chip" data-a="slot" data-v="${i.cat}">換別件</button><button class="chip" data-a="lock" data-v="${i.cat}" aria-pressed="${!!S.lock[i.cat]}">固定這件</button></div>`:''}
   <p class="tip">${i?'用手指拖動，兩指縮放和旋轉，位置會記住。點照片空白處結束調整。':'點身上的衣服就能調整位置和大小。'}${raw.length?`<br>${esc(raw.map(nameOf).join('、'))}沒有去背，會看到方框。`:''}</p>
   <div class="mine slide">${bodies().map((x,n)=>`<button data-a="bodyPick" data-v="${esc(x.id)}" aria-pressed="${x.id===b.id}" aria-label="第 ${n+1} 張全身照"><img alt="" src="${esc(assets.url(x.img))}"></button>`).join('')}<button class="plus" data-a="bodyAdd" aria-label="再加全身照">＋</button><button class="chip" data-a="bodyEdit">定位或刪除這張</button></div>`}
@@ -667,11 +723,186 @@ async function bodyOk(){
 function bodyDel(){const id=sheet.id;ask('刪除這張全身照？','照片和在這張上調整過的位置會永久刪除，不能復原。衣服不受影響。','確定刪除',async()=>{
   closeSheet();const b=S.bodies.find(x=>x.id===id);if(!b)return;try{await del('bodies',id);dropAsset(b.img);S.bodies=S.bodies.filter(x=>x.id!==id);toast('已刪除。');paint();const n=todo.shift();if(n)bodySheet(n)}catch{toast('刪除沒成功，請再試一次。')}})}
 
+const cloudActs={};
+/* ---------- 買前檢查 ---------- */
+const LABS=Object.fromEntries(CL),close2=(a,b)=>a===b||!!(LABS[a]&&LABS[b]&&Math.sqrt(d2(LABS[a],LABS[b]))<17);
+const PARTNER={top:['bottom','outer','shoes'],bottom:['top','outer','shoes'],dress:['outer','shoes'],outer:['top','dress','bottom'],shoes:['bottom','dress'],bag:['outer','dress','top'],acc:['outer','top','dress']};
+/* 兩件能不能一起穿：顏色、場合、季節都要過 */
+function goes(a,b){
+  if(a.occ?.length&&b.occ?.length&&!a.occ.some(o=>b.occ.includes(o)))return false;
+  if(['top','bottom','dress','outer','shoes'].includes(a.cat)&&['top','bottom','dress','outer','shoes'].includes(b.cat)&&Math.abs(a.warm-b.warm)>=(a.cat==='outer'||b.cat==='outer'?4:3))return false;
+  return colorScore([a,b])>=.3}
+function buyCheck(i){
+  if(!isWant(i)||!CATS[i.cat]||!i.color)return null;
+  const own=S.items.filter(x=>!isWant(x)&&CATS[x.cat]),same=own.filter(x=>x.cat===i.cat&&close2(x.color,i.color)&&(x.pat||'素面')===(i.pat||'素面'));
+  const twin=same.filter(x=>!i.kind||!x.kind||x.kind===i.kind),like=same.filter(x=>!twin.includes(x));
+  const rows=PARTNER[i.cat].map(c=>{const all=own.filter(x=>x.cat===c);return{c,all:all.length,ok:all.filter(x=>goes(i,x))}}).filter(r=>r.all);
+  const k=PARTNER[i.cat][0],key=['top','bottom'].includes(i.cat)?rows.filter(r=>r.c===k):rows,n=key.reduce((s,r)=>s+r.ok.length,0),total=key.reduce((s,r)=>s+r.all,0);
+  const other=S.items.filter(x=>x.id!==i.id&&isWant(x)&&x.cat===i.cat&&close2(x.color,i.color)&&(!i.kind||!x.kind||x.kind===i.kind));
+  const v=twin.length?['先不要買',`你已經有 ${twin.length} 件幾乎一樣的`]:!total?['還不能判斷',`衣櫃裡還沒有${['top','bottom'].includes(i.cat)?CATS[k]:'其他衣服'}可以比，先把常穿的拍進來`]:!n?['先不要買','跟你現有的衣服都不好搭']:n<3&&n<total?['再想想',`只搭得到 ${n} 件`]:like.length?['再想想',`搭得到 ${n} 件，但你有 ${like.length} 件顏色很像的`]:['可以考慮',`搭得到 ${n} 件，衣櫃裡也沒有重複的`];
+  return{v,twin,like,rows,other,n,wait:S.items.filter(x=>!isWant(x)&&!x.cat).length}}
+const minis=a=>`<div class="set">${a.slice(0,12).map(i=>`<button data-a="item" data-v="${esc(i.id)}" aria-label="${esc(nameOf(i))}">${pic(i)}</button>`).join('')}</div>`;
+function vBuy(i){
+  const r=buyCheck(i);if(!r)return isWant(i)?'<p class="warn">點好分類和主色，就會告訴你值不值得買。</p>':'';
+  return`<section class="buy" id="buy" style="--f:${{可以考慮:"#b9dfca",先不要買:"#f4c6cf"}[r.v[0]]||"#f6dc85"}"><h2>${r.v[0]}</h2><p>${esc(r.v[1])}。</p>
+  ${r.twin.length?`<h3>幾乎一樣的</h3>${minis(r.twin)}`:''}${r.like.length?`<h3>同色、不同款的</h3>${minis(r.like)}`:''}
+  ${r.rows.map(x=>`<h3>${CATS[x.c]}：${x.all} 件裡搭得到 ${x.ok.length} 件</h3>${x.ok.length?minis(x.ok):''}`).join('')}
+  ${r.other.length?`<p class="note">「想買」裡還有 ${r.other.length} 件跟它很像：${esc(r.other.slice(0,3).map(nameOf).join('、'))}</p>`:''}${r.wait?`<p class="note">有 ${r.wait} 件還沒點分類，沒有算進去。</p>`:''}</section>`}
+const buyShort=i=>{const r=buyCheck(i);return r&&(r.twin.length||r.n)?(r.twin.length?`已有 ${r.twin.length} 件一樣的`:`搭得到 ${r.n} 件`):i.price?Number(i.price).toLocaleString()+' 元':'還沒買'};
+
+/* ---------- 一週穿搭和行李 ---------- */
+const addDay=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diffDay=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
+const dayName=s=>{const d=pd(s);return`${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`};
+const ABROAD={東京:[35.68,139.76],大阪:[34.69,135.5],京都:[35.01,135.77],名古屋:[35.18,136.91],福岡:[33.59,130.4],札幌:[43.06,141.35],沖繩:[26.21,127.68],首爾:[37.57,126.98],釜山:[35.18,129.08],濟州島:[33.5,126.53],香港:[22.32,114.17],澳門:[22.2,113.55],上海:[31.23,121.47],北京:[39.9,116.4],曼谷:[13.76,100.5],清邁:[18.79,98.98],普吉島:[7.88,98.39],新加坡:[1.35,103.82],吉隆坡:[3.14,101.69],峇里島:[-8.65,115.22],河內:[21.03,105.85],胡志明市:[10.82,106.63],峴港:[16.05,108.2],馬尼拉:[14.6,120.98],倫敦:[51.51,-.13],巴黎:[48.86,2.35],羅馬:[41.9,12.5],洛杉磯:[34.05,-118.24],舊金山:[37.77,-122.42],紐約:[40.71,-74.01],溫哥華:[49.28,-123.12],雪梨:[-33.87,151.21],墨爾本:[-37.81,144.96]};
+/* 15 天內用預報；更遠的日子用去年同一天的實際天氣估 */
+async function forecast(at,from,to){
+  const out={},edge=addDay(ymd(),14),get=async(host,a,b,f,shift)=>{
+    const r=await fetch(`https://${host}?latitude=${at[0]}&longitude=${at[1]}&hourly=apparent_temperature,${f}&timezone=auto&start_date=${a}&end_date=${b}`,{signal:AbortSignal.timeout?.(15000)});if(!r.ok)throw 0;
+    const h=(await r.json()).hourly,m={};h.time.forEach((t,i)=>{const H=+t.slice(11,13);if(H<8||H>21)return;const k=t.slice(0,10),o=m[k]??={t:[],r:[]};if(Number.isFinite(h.apparent_temperature[i]))o.t.push(h.apparent_temperature[i]);if(Number.isFinite(h[f][i]))o.r.push(h[f][i])});
+    for(const[k,o]of Object.entries(m))if(o.t.length)out[shift?addDay(k,shift):k]={temp:clamp(Math.round(o.t.reduce((x,y)=>x+y,0)/o.t.length),3,38),lo:Math.round(Math.min(...o.t)),hi:Math.round(Math.max(...o.t)),rain:shift?o.r.reduce((x,y)=>x+y,0)>=3:Math.max(0,...o.r)>=50,est:!!shift}};
+  const jobs=[];if(from<=edge)jobs.push(get('api.open-meteo.com/v1/forecast',from,to<edge?to:edge,'precipitation_probability',0));
+  if(to>edge){const a=from>edge?from:addDay(edge,1);jobs.push(get('archive-api.open-meteo.com/v1/archive',addDay(a,-364),addDay(to,-364),'precipitation',364))}
+  await Promise.all(jobs);return out}
+/* 暫時換成那一天的條件來算，算完還原 */
+function within(o,fn){const k={};for(const x of Object.keys(o)){k[x]=S[x];S[x]=o[x]}try{return fn()}finally{Object.assign(S,k)}}
+const fitOf=ids=>{const f={};for(const id of ids||[]){const i=byId(id);if(i)f[i.cat]=id}return f};
+/* 行李：已經放進箱子的優先重複穿，上衣盡量每天換 */
+function packBias(days,k,wash){
+  const c={},near=new Set;days.forEach((d,j)=>{if(j===k)return;for(const id of d.ids||[]){c[id]=(c[id]||0)+1;if(Math.abs(j-k)===1)near.add(id)}});
+  return i=>{const n=c[i.id]||0,body=i.cat==='top'||i.cat==='dress',lim=body?(wash?2:1):i.cat==='bottom'?(wash?5:3):99;
+    if(n>=lim)return body?-9-n:-5-n;if(n)return body?(near.has(i.id)?-3:1.5):i.cat==='acc'?.8:3;
+    return{outer:-1.5,shoes:-2,bag:-1,bottom:-.5,acc:-.5}[i.cat]||0}}
+function dayCtx(kind,days,k,wash){const d=days[k];return{ref:d.date,extra:days.filter((x,j)=>j!==k&&x.ids?.length),occ:d.occ,temp:d.temp,rain:d.rain,lock:{},bias:kind==='trip'?packBias(days,k,wash):null}}
+const options=(kind,days,k,wash)=>within(dayCtx(kind,days,k,wash),suggest);
+function fill(kind,days,wash){
+  days=days.map(d=>d.fix?d:{...d,ids:[]});
+  days.forEach((d,k)=>{if(d.fix)return;const used=new Set(days.filter(x=>x.ids?.length).map(x=>coreKey(fitOf(x.ids)))),L=options(kind,days,k,wash),f=L.find(x=>!used.has(coreKey(x)))||L[0];days[k]={...d,ids:f?idsOf(f):[]}});
+  return days}
+const holder=kind=>S.set[kind]||null;
+const putDays=(kind,days)=>setS({[kind]:{...holder(kind),days}});
+const planToday=()=>{const d=S.set.plan?.days?.find(x=>x.date===ymd());return d?.ids?.length&&d.ids.every(i=>usable(byId(i)))?d:null};
+const occFor=s=>{const g=pd(s).getDay();return g>0&&g<6?'上班':'休閒'};
+let working='';
+async function days(kind,F){
+  const list=[],old=holder(kind)?.days||[],at=CITY[F.city]||ABROAD[F.city];let W={},miss=false;
+  if(at){working=kind;paint();try{W=await forecast(at,F.from,addDay(F.from,F.n-1))}catch{miss=true}working=''}
+  const special=(F.occ||[]).slice(1);
+  for(let k=0;k<F.n;k++){const date=addDay(F.from,k),o=kind==='plan'?old.find(x=>x.date===date&&x.fix&&x.ids.every(i=>usable(byId(i)))):null;
+    list.push({date,temp:F.temp,rain:false,occ:kind==='plan'?occFor(date):special[k-1]||F.occ?.[0]||'休閒',...(o?{occ:o.occ,ids:o.ids,fix:true}:{}),...W[date],known:!!W[date]})}
+  if(miss)toast('查不到天氣，先用你填的溫度排。');
+  return fill(kind,list,F.wash)}
+const canMix=()=>{const h=c=>S.items.some(i=>i.cat===c&&usable(i));return h('dress')||(h('top')&&h('bottom'))};
+function vDays(kind){
+  const H=holder(kind),D=H.days,wash=H.wash;
+  return D.map((d,k)=>{
+    if(kind==='plan'&&d.date<ymd())return'';
+    const f=fitOf(d.ids),gone=d.ids.filter(i=>!usable(byId(i))),bad=d.ids.length?within(dayCtx(kind,D,k,wash),()=>reasons(f)).filter(x=>x[1]).map(x=>x[0]):[];
+    const top=[f.top,f.dress].filter(Boolean)[0],again=top?D.findIndex((x,j)=>j<k&&x.ids.includes(top)):-1;
+    if(again>=0)bad.push(`${nameOf(byId(top))}在 ${dayName(D[again].date)} 也有穿`);
+    if(gone.length)bad.unshift('有單品在洗、收起來或已刪除，請換一套');
+    const v=kind+':'+k,w=d.known?`${d.est?'去年同期 ':''}${d.lo} 到 ${d.hi}°${d.rain?'，可能下雨':''}`:`約 ${d.temp}°`;
+    return`<article class="day" data-day="${v}"><header><h2>${d.date===ymd()?'今天 ':''}${dayName(d.date)}</h2><span class="note">${w}</span>${kind==='plan'?`<button class="icon" data-a="dayFix" data-v="${v}" aria-pressed="${!!d.fix}" aria-label="${d.fix?'已固定，重新排時不會變':'固定這天'}" ${d.ids.length?'':'disabled'}>${d.fix?I.lock:I.open}</button>`:''}</header>
+    ${d.ids.length?setRow(d.ids):'<p>這天配不出來。換個場合，或先把洗好的衣服放回衣櫃。</p>'}${bad.length?`<p class="note">${esc(bad.join('；'))}</p>`:''}
+    <div class="row"><select data-occ="${v}" aria-label="${dayName(d.date)}的場合">${OCC.map(o=>`<option ${o===d.occ?'selected':''}>${o}</option>`).join('')}</select><button class="btn" data-a="dayNext" data-v="${v}">換一套</button><button class="btn" data-a="dayEdit" data-v="${v}" ${d.ids.length?'':'disabled'}>試穿調整</button></div></article>`}).join('')}
+const cityOpts=v=>`<option value="">自己填溫度</option><optgroup label="台灣">${Object.keys(CITY).map(c=>`<option ${v===c?'selected':''}>${c}</option>`).join('')}</optgroup>`;
+const hello=(art,h,p,b)=>`<div class="hello"><div class="art" aria-hidden="true">${art.map(k=>I[k]).join('')}</div><h2>${h}</h2><p>${p}</p>${b}</div>`;
+const few=()=>hello(['outer','top','bottom'],'還差幾件衣服','先拍至少 1 件上衣和 1 件下身，或一件洋裝，就能排。',`<button class="btn go" data-a="add">${I.cam}拍照加入</button>`);
+const nextMon=()=>addDay(ymd(),(8-new Date().getDay())%7||7);
+const planSheet=()=>openLive('planF',()=>{const F=S.pf??={from:'tomorrow',n:5,temp:S.temp},live=holder('plan')?.days?.some(d=>d.date>=ymd()&&d.fix),wash=S.items.filter(i=>i.status==='wash').length;
+  return`${bar0('排一週穿搭').replace('完成','取消')}<fieldset><legend>從哪天開始</legend>${seg('pFrom',[['today','今天'],['tomorrow','明天'],['mon','下週一']],F.from,'wide')}</fieldset><fieldset><legend>排幾天</legend>${seg('pN',[['3','3 天'],['5','5 天'],['7','7 天']],String(F.n),'wide')}</fieldset>
+  <div><label class="l" for="p-city">在哪裡，會照那裡的天氣排</label><select id="p-city">${cityOpts(S.set.city)}</select></div>${S.set.city?'':`<div><label class="l" for="p-temp">大約幾度</label><input type="number" id="p-temp" inputmode="numeric" min="3" max="38" value="${F.temp}"></div>`}
+  ${live?'<p class="note">鎖起來的那幾天不會變。</p>':''}${wash?`<p class="note">${wash} 件在洗的不會排進去。</p>`:''}<button class="btn go" data-a="planGo" ${working?'disabled':''}>${working==='plan'?'正在排…':'開始排'}</button>`});
+function vPlan(){
+  const live=holder('plan')?.days?.some(d=>d.date>=ymd());
+  return`<section class="field"><div class="wrap"><div class="top"><h1>排穿搭</h1>${planTabs()}</div></div></section><div class="wrap sec">
+  ${!canMix()?few():live?`${vDays('plan')}<button class="btn" style="width:100%;margin-top:6px" data-a="planSet">重新排</button>`:hello(['top','dress','outer'],'一次排好整週','照每天的天氣和場合配，衣服不連著兩天重複。排好的那天早上打開就會看到。','<button class="btn go" data-a="planSet">排一週穿搭</button>')}</div>`}
+/* 行李清單：衣服自動算，其他依天數和天氣帶出 */
+function packing(T){
+  const n=T.days.length,ids=[...new Set(T.days.flatMap(d=>d.ids))].filter(byId).sort((a,b)=>SLOTS.indexOf(byId(a).cat)-SLOTS.indexOf(byId(b).cat)),und=T.wash?Math.min(n+1,5):n+1,cold=Math.min(...T.days.map(d=>d.lo??d.temp)),rain=T.days.some(d=>d.rain),sport=T.days.some(d=>d.occ==='運動');
+  const o=[`內褲 ${und} 件`,`襪子 ${und} 雙`,'睡衣 1 套','盥洗用品','手機充電器','常備藥'];
+  if(ABROAD[T.city])o.unshift('護照'),o.push('轉接頭','外幣或信用卡');else o.unshift('證件和健保卡');
+  if(cold<=12)o.push(`發熱衣 ${T.wash?Math.min(n,3):Math.min(n,5)} 件`);if(cold<=5)o.push('手套');if(rain)o.push('雨傘');if(cold>=24)o.push('防曬');if(sport)o.push('運動毛巾');
+  return{ids,o:[...o,...(T.more||[])]}}
+const tripSheet=()=>openLive('tripF',()=>{const F=S.tf??={city:S.set.trip?.city??'東京',from:addDay(ymd(),7),n:4,temp:S.temp,wash:false,occ:['休閒']};
+  return`${bar0('排行李').replace('完成','取消')}<div class="two"><div><label class="l" for="t-city">去哪裡</label><select id="t-city">${cityOpts(F.city)}<optgroup label="國外">${Object.keys(ABROAD).map(c=>`<option ${F.city===c?'selected':''}>${c}</option>`).join('')}</optgroup></select></div><div><label class="l" for="t-n">去幾天</label><select id="t-n">${Array.from({length:14},(_,i)=>`<option value="${i+1}" ${F.n===i+1?'selected':''}>${i+1} 天</option>`).join('')}</select></div></div>
+  <div><label class="l" for="t-from">哪天出發</label><input type="date" id="t-from" min="${ymd()}" value="${F.from}"></div>${F.city?'':`<div><label class="l" for="t-temp">大約幾度</label><input type="number" id="t-temp" inputmode="numeric" min="3" max="38" value="${F.temp}"></div>`}
+  <fieldset><legend>會有哪些場合？第一個點的是主要的，其他各排一天</legend><div class="chips">${OCC.map(o=>chip('tOcc',o,o,F.occ.includes(o))).join('')}</div></fieldset>
+  <div class="chips">${chip('tWash','','途中可以洗衣服',F.wash)}</div><button class="btn go" data-a="tripGo" ${working?'disabled':''}>${working==='trip'?'正在排…':'開始排'}</button>`});
+function vTrip(){
+  const T=holder('trip');let b=!canMix()?few():hello(['bag','outer','shoes'],'帶最少，穿得夠','填地點和日期，就會照天氣配好每天穿什麼，再列出要帶的東西。','<button class="btn go" data-a="tripSet">排出門行李</button>');
+  if(T){const P=packing(T),done=new Set(T.done||[]),row=(k,l)=>`<label class="tick"><input type="checkbox" data-pack="${esc(k)}" ${done.has(k)?'checked':''}><span>${l}</span></label>`,keys=[...P.ids,...P.o],n=keys.filter(k=>done.has(k)).length,end=T.days.at(-1).date;
+    b=`<div class="pack"><h2>${esc(T.city||'出門')}</h2><p>${dayName(T.days[0].date)}${T.days.length>1?' 到 '+dayName(end):''}，衣服帶 ${P.ids.length} 件就夠穿 ${T.days.length} 天</p><div class="way"><i style="width:${n/keys.length*100}%"></i></div><p>已放進箱子 ${n} / ${keys.length} 項</p></div>
+    ${T.days.some(d=>d.est)?'<p class="warn" style="margin-bottom:14px">日期還太遠，沒有預報，先用去年同一段時間的天氣估。出發前幾天再排一次會更準。</p>':''}
+    ${seg('tripTab',[['list','要帶什麼'],['days','每天穿什麼']],S.tripTab||'list','wide')}
+    ${S.tripTab==='days'?vDays('trip'):`<div class="split"><div>${P.ids.map(id=>{const i=byId(id),c=T.days.filter(d=>d.ids.includes(id)).length;return row(id,`<span class="thumb">${pic(i)}</span><span>${esc(nameOf(i))}<small>穿 ${c} 天</small></span>`)}).join('')}</div><div>${P.o.map(x=>row(x,esc(x))).join('')}<div class="row" style="margin:12px 0;flex-wrap:nowrap"><input type="text" id="t-add" maxlength="30" placeholder="再加一項，例：泳衣" aria-label="再加一項"><button class="btn" style="flex:none" data-a="tripAdd">加入</button></div></div></div>`}
+    <div class="row grow" style="margin-top:18px"><button class="btn" data-a="tripSet">重新排</button><button class="btn bad" data-a="tripClear">清掉這趟</button></div>`}
+  return`<section class="field"><div class="wrap"><div class="top"><h1>排穿搭</h1>${planTabs()}</div></div></section><div class="wrap sec">${b}</div>`}
+const at=v=>{const[kind,k]=v.split(':');return[kind,+k,holder(kind)?.days]};
+const swapDay=(kind,D,k,p)=>putDays(kind,D.map((d,j)=>j===k?{...d,...p}:d));
+/* 換衣服的那幾天，箱子裡已打勾但不再需要的就不用留 */
+function leaveEdit(){const e=S.edit;if(!e)return;S.edit=null;Object.assign(S,e.was);S.lock={};S.custom=false;refresh(true);location.hash='#'+e.kind}
+const editBar=()=>{const e=S.edit,d=e&&holder(e.kind)?.days[e.k];return d?`<div class="row edit"><b style="flex:1 1 150px">正在調整 ${dayName(d.date)} 的穿搭</b><button class="btn" data-a="editOff">取消</button></div>`:''};
+
+/* ---------- 雲端自動備份 ---------- */
+const CERR={offline:'連不上網路，等一下會自動再試。',limit:'GitHub 暫時限制次數，晚點會自動再試。',race:'剛好有別的更新，等一下會自動再試。',other:'備份沒成功，等一下會自動再試。',key:'通行碼失效或過期了，請重新產生一組再連一次。',perm:'這組通行碼不能寫入，請確認權限是「Contents：Read and write」。',repo:'找不到這個備份空間。請確認名稱，以及通行碼有選到它。',public:'這個空間是公開的，別人看得到你的照片，所以沒有傳。請改成私人的再連。',conflict:'雲端有別次的備份，要先決定用哪一份。',format:'雲端的備份檔讀不懂，沒有動它。',none:'雲端還沒有備份。'};
+const cwhen=t=>{const d=new Date(t);return`${agoText(daysAgo(ymd(d)))} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const cloudOwner=()=>/^[\w-]+\.github\.io$/.test(location.hostname)?location.hostname.split('.')[0]:'';
+function vCloud(){
+  const C=cloud.info;if(!C)return`<h2>雲端自動備份</h2><p>連一次之後，改完衣櫃會自動存一份到你自己的 GitHub 私人空間。手機掉了，換一支再連就能拿回來。</p><button class="btn go" data-a="cloudSet" style="margin-top:12px">開始設定</button>`;
+  const stop=['key','perm','repo','public'].includes(C.err);
+  return`<h2>雲端自動備份</h2><p>${cloud.state?esc(cloud.state):C.at?`上次備份：${cwhen(C.at)}，共 ${C.n} 件。`:'還沒有備份過。'}</p>${C.err&&!cloud.state?`<p class="warn" style="margin-top:10px">${esc(CERR[C.err]||CERR.other)}</p>`:''}
+  <div class="row">${C.err==='conflict'?'<button class="btn go" data-a="cloudAsk">決定用哪一份</button>':stop?'<button class="btn go" data-a="cloudSet">重新連線</button>':`<button class="btn go" data-a="cloudNow" ${cloud.state?'disabled':''}>現在備份</button><button class="btn" data-a="cloudBack" ${cloud.state?'disabled':''}>從雲端拿回</button>`}<button class="btn" data-a="cloudOff">停止自動備份</button></div>`}
+function cloudSheet(){
+  const o=cloudOwner(),ow=o?'&target_name='+o:'';
+  openSheet(`${bar0('連上雲端備份').replace('完成','取消')}<ol style="margin:0;padding-inline-start:1.3em;display:grid;gap:12px"><li>開一個私人空間。名稱已經填好，確認是 Private，按最下面的綠色按鈕。<br><a class="btn" style="margin-top:6px" target="_blank" rel="noopener noreferrer" href="https://github.com/new?name=closet-backup&visibility=private">開私人空間</a></li>
+  <li>產生通行碼。「Repository access」選 Only select repositories，再選 closet-backup，其他不用改。按最下面的按鈕產生，然後複製。<br><a class="btn" style="margin-top:6px" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=closet-backup&expires_in=366&contents=write${ow}">產生通行碼</a></li><li>貼到下面，按「連線」。</li></ol>
+  <div><label class="l" for="c-repo">備份空間</label><input type="text" id="c-repo" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="帳號/closet-backup" value="${esc(cloud.info?.repo||(o?o+'/closet-backup':''))}"></div>
+  <div><label class="l" for="c-key">通行碼</label><input type="password" class="pw" id="c-key" autocomplete="off" placeholder="貼上剛剛複製的那串"></div>
+  <p class="warn" id="c-msg" role="alert" hidden></p><button class="btn go" data-a="cloudGo">連線</button>
+  <p class="note">通行碼只存在這台裝置，只能動這一個空間，不要傳給別人。大約一年會到期，到時再產生一組。在衣櫃刪掉的照片，雲端的舊備份裡還會留著。</p>`,{t:'cloud'})}
+function cloudAsk(r){
+  const own=S.items.length;
+  openSheet(`${bar0('雲端已經有備份').replace('完成','之後再說')}<p>${r?.has!=null?`雲端有 ${r.has} 件單品${r.at?`，${cwhen(r.at)} 存的`:''}。`:'雲端的備份不是這台裝置最後一次存的。'}這台裝置現在有 ${own} 件。</p>
+  <button class="btn go" data-a="cloudPull">把雲端的拿回來${own?'，跟這台合在一起':''}</button><p class="note">同一件衣服會用雲端的版本，這台多出來的會保留。</p>${own?'<button class="btn" data-a="cloudOver">用這台的蓋掉雲端</button>':''}`,{t:'cloudAsk'})}
+async function cloudEnd(p,good){const r=await p;if(r.code==='empty')toast('衣櫃還是空的，沒有東西可以備份。');else if(!r.ok)r.code==='conflict'?cloudAsk():toast(CERR[r.code]||CERR.other,null,null,9000);else if(good)toast(typeof good==='function'?good(r):good);paint();return r}
+const cloudPull=async()=>{closeSheet();toast('正在從雲端拿回來…',null,null,120000);const r=await cloudEnd(cloud.restore(),r=>r.did?`拿回來了，共 ${r.did.items} 件。${r.did.lost?`有 ${r.did.lost} 張照片不在雲端。`:''}`:'另一個分頁正在備份，等一下再試。');if(r.ok&&r.did)cloud.now().then(paint)};
+Object.assign(cloudActs,{
+ cloudSet:cloudSheet,cloudAsk:()=>cloudAsk(),cloudPull,
+ async cloudGo(){const m=$('#c-msg'),say=t=>{m.textContent=t;m.hidden=!t},b=document.querySelector('[data-a=cloudGo]');
+   const repo=$('#c-repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/(\.git)?\/?$/,''),key=$('#c-key').value.trim();
+   if(!/^[\w-]+\/[\w.-]+$/.test(repo))return say('備份空間要像這樣：你的帳號/closet-backup');if(!/^[\w-]{20,300}$/.test(key))return say('通行碼看起來不完整，請重新複製整串再貼。');
+   say('');b.disabled=true;b.textContent='正在確認…';const r=await cloud.connect(repo,key);if(sheet?.t!=='cloud')return paint();b.disabled=false;b.textContent='連線';
+   if(!r.ok)return say(CERR[r.code]||CERR.other);if(r.has)return cloudAsk(r);closeSheet();toast('連上了，之後會自動備份。');if(S.items.length)cloudEnd(cloud.now('over'))},
+ cloudOver(){ask('用這台的蓋掉雲端？',`雲端最新的一份會變成這台的 ${S.items.length} 件。`,'確定蓋掉',()=>{closeSheet();cloudEnd(cloud.now('over'),'備份好了。')})},
+ cloudNow(){cloudEnd(cloud.now(),'備份好了。')},
+ cloudBack(){ask('從雲端拿回？','雲端的單品和紀錄會加進來；同一件衣服會改成雲端的版本，其他的不會動。','開始拿回',cloudPull)},
+ cloudOff(){ask('停止自動備份？','通行碼會從這台裝置移除。雲端已經存的備份不會刪掉。','停止',()=>{closeSheet();cloud.off();toast('已停止自動備份。')})}});
+Object.assign(cloudActs,{
+ async planGo(){const F=S.pf;const from=F.from==='today'?ymd():F.from==='mon'?nextMon():addDay(ymd(),1),d=await days('plan',{city:S.set.city,from,n:F.n,temp:F.temp});await setS({plan:{days:d}});if(sheet?.t==='planF')closeSheet();refresh(true);paint()},
+ async tripGo(){const F=S.tf;if(!F.from||F.from<ymd())return toast('出發日要選今天或之後。');const d=await days('trip',F);await setS({trip:{city:F.city,wash:F.wash,days:d,done:[],more:[]}});if(sheet?.t==='tripF')closeSheet();S.tripTab='list';paint();scrollTo(0,0)},
+ planSet:planSheet,tripSet:tripSheet,tripTab(v){S.tripTab=v},pFrom(v){S.pf.from=v},pN(v){S.pf.n=+v},
+ tOcc(v){const F=S.tf;F.occ=F.occ.includes(v)?F.occ.filter(x=>x!==v):[...F.occ,v];if(!F.occ.length)F.occ=['休閒']},tWash(){S.tf.wash=!S.tf.wash},
+ tripAdd(){const v=$('#t-add').value.trim(),T=holder('trip');if(!v)return;$('#t-add').value='';if(packing(T).o.includes(v))return toast('清單裡已經有了。');setS({trip:{...T,more:[...(T.more||[]),v]}})},
+ tripClear(){const T=holder('trip');setS({trip:null});toast('行李清掉了。','復原',()=>{setS({trip:T});paint()})},
+ dayNext(v){const[kind,k,D]=at(v),L=options(kind,D,k,holder(kind).wash),cur=keyOf(fitOf(D[k].ids)),M=L.filter(f=>keyOf(f)!==cur);if(!M.length)return toast('這天配不出別套了。');
+   const i=L.findIndex(f=>keyOf(f)===cur),f=i<0?M[0]:L[(i+1)%L.length];swapDay(kind,D,k,{ids:idsOf(f),fix:false})},
+ dayFix(v){const[kind,k,D]=at(v);swapDay(kind,D,k,{fix:!D[k].fix})},
+ dayEdit(v){const[kind,k,D]=at(v),d=D[k];S.edit={kind,k,date:d.date,was:S.edit?.was||{occ:S.occ,temp:S.temp,rain:S.rain}};Object.assign(S,{occ:d.occ,temp:d.temp,rain:d.rain,lock:{},fit:fitOf(d.ids),custom:true});S.sugs=suggest();S.n=-1;location.hash='#outfit';scrollTo(0,0)},
+ editOff:leaveEdit,
+ editSave(){const e=S.edit,D=holder(e.kind)?.days;if(D?.[e.k]?.date===e.date)swapDay(e.kind,D,e.k,{ids:idsOf(S.fit),occ:S.occ,fix:true});leaveEdit();toast('存回去了。')}});
+document.addEventListener('change',e=>{const t=e.target,v=t.value,num=(o,k)=>{if(v!=='')o[k]=clamp(Math.round(+v)||22,3,38)};
+  if(t.dataset.occ){const[kind,k,D]=at(t.dataset.occ),n=D.map((d,j)=>j===k?{...d,occ:v,fix:false}:d),f=options(kind,n,k,holder(kind).wash)[0];putDays(kind,n.map((d,j)=>j===k?{...d,ids:f?idsOf(f):[]}:d))}
+  else if(t.dataset.pack){const T=holder('trip'),s=new Set(T.done||[]);t.checked?s.add(t.dataset.pack):s.delete(t.dataset.pack);setS({trip:{...T,done:[...s]}})}
+  else if(t.id==='p-city')setS({city:v});else if(t.id==='p-temp')num(S.pf,'temp');
+  else if(t.id==='t-city')S.tf.city=v;else if(t.id==='t-from')S.tf.from=v;else if(t.id==='t-n')S.tf.n=+v;else if(t.id==='t-temp')num(S.tf,'temp');else return;
+  paint()});
+
 /* ---------- 彈出視窗 ---------- */
 let sheet=null;
 function openSheet(html,s){sheet=s;$('#sheet').innerHTML=html;const d=$('#dlg');if(!d.open)d.showModal();d.scrollTop=0}
 const closeSheet=()=>$('#dlg').open&&$('#dlg').close();
-$('#dlg').addEventListener('close',()=>{flushText();sheet=null;paint()});
+$('#dlg').addEventListener('close',()=>{flushText();sheet=null;$('#toasts').append(...$('#dlg').querySelectorAll('.toast'));paint()});
 $('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSheet()});
 const bar0=t=>`<div class="bar0"><h2>${esc(t)}</h2><button class="btn" data-a="close">完成</button></div>`;
 function addSheet(){openSheet(`${bar0('加入單品')}<div class="row grow"><button class="btn go" data-a="cam">${I.cam}拍照</button><button class="btn" data-a="lib">${I.pic}從相簿選</button></div><ul style="margin:0;padding-inline-start:1.2em"><li>平鋪或掛起來，背景越素，去背越乾淨。</li><li>白衣服放在深色背景上拍，深色衣服放在淺色背景上拍。</li><li>從相簿可以一次選很多張。</li></ul><p class="note">顏色會自動抓，分類和款式要你點一下。</p><h2>看到喜歡、還沒買的？</h2><p>截圖後先裁切到只剩那件衣服。選單件的商品圖，不要選模特兒穿著的。</p><button class="btn" data-a="libWant">${I.heart}加到想買</button>`,{t:'add'})}
@@ -681,27 +912,29 @@ function itemSheet(id,keep){
   const y=$('#dlg').scrollTop,wc=wearCount(),lw=lastWorn();
   const same=i.cat&&i.color?S.items.filter(x=>x.id!==id&&!isWant(x)&&x.cat===i.cat&&x.color===i.color&&x.pat===i.pat):[];
   const G=(l,h)=>`<fieldset><legend>${l}</legend><div class="chips">${h}</div></fieldset>`;
-  openSheet(`${bar0(nameOf(i))}<div class="hero">${pic(i,1)}</div>
-  ${i.review?`<div class="row"><button class="btn go" data-a="ok" style="flex:1">${S.items.some(x=>x.review&&x.id!==id)?'存好，看下一件':'資料正確'}</button></div>`:''}
-  ${same.length?`<p class="warn">你已經有 ${same.length} 件差不多的：${esc(same.slice(0,3).map(nameOf).join('、'))}</p>`:''}
-  ${i.img?G('去背',[[0,'不去背'],[1,'弱'],[2,'中'],[3,'強']].map(o=>chip('cutLv',o[0],o[1],(i.cutLv||0)==o[0])).join('')):''}
+  const rest=[WARM[i.warm-1],...(i.occ||[]),i.pat&&i.pat!=='素面'?i.pat:'',i.brand,i.size].filter(Boolean).join('、');
+  openSheet(`${bar0(nameOf(i))}<div class="hero" ${tint([id])}>${pic(i,1)}</div>
+  ${i.img?`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="note">去背</span>${seg('cutLv',[['0','原圖'],['1','弱'],['2','中'],['3','強']],String(i.cutLv||0))}</div>`:''}
+  ${vBuy(i)}
+  ${same.length&&!isWant(i)?`<p class="warn">你已經有 ${same.length} 件差不多的：${esc(same.slice(0,3).map(nameOf).join('、'))}</p>`:''}
   ${G('分類',Object.entries(CATS).map(([k,v])=>chip('f:cat',k,v,i.cat===k)).join(''))}
   ${KIND[i.cat]?G('款式，點了會自動填名稱、厚薄和場合',KIND[i.cat].map(k=>chip('kind',k[0],k[0],i.kind===k[0])).join('')):''}
-  <div><label class="l" for="e-name">名稱</label><input type="text" id="e-name" data-f="name" maxlength="40" value="${esc(i.name)}" placeholder="例：白色牛津襯衫"></div>
   ${G('主色',CN.map(c=>chip('f:color',c,c,i.color===c,dot(c))).join(''))}
-  <details ${i.color2?'open':''}><summary>第二個顏色${i.color2?'：'+esc(i.color2):''}</summary><div class="chips">${chip('f:color2','','沒有',!i.color2)}${CN.filter(c=>c!==i.color).map(c=>chip('f:color2',c,c,i.color2===c,dot(c))).join('')}</div></details>
-  ${G('圖案',PAT.map(c=>chip('f:pat',c,c,i.pat===c)).join(''))}
+  <div><label class="l" for="e-name">名稱</label><input type="text" id="e-name" data-f="name" maxlength="40" value="${esc(i.name)}" placeholder="例：白色牛津襯衫"></div>
+  ${G('狀態',Object.entries(STAT).map(([k,v])=>chip('f:status',k,v,i.status===k)).join('')+chip('tog','fav','最愛',i.fav))}
+  <details class="more" id="more" ${S.more?'open':''}><summary>更多細節${rest?`<span class="note" style="font-weight:400;margin-inline-start:10px">${esc(rest)}</span>`:''}</summary><div>
   ${G('厚薄',WARM.map((c,n)=>chip('f:warm',n+1,c,i.warm===n+1)).join(''))}
-  ${G('適合場合，可選多個',OCC.map(c=>chip('occT',c,c,i.occ?.includes(c))).join(''))}
-  ${G('狀態',Object.entries(STAT).map(([k,v])=>chip('f:status',k,v,i.status===k)).join('')+chip('tog','fav','最愛',i.fav)+chip('tog','noRain','怕淋雨',i.noRain))}
-  <details ${i.brand||i.size||i.price||i.note?'open':''}><summary>品牌、尺寸、價格、備註</summary><div class="two"><div><label class="l" for="e-brand">品牌</label><input type="text" id="e-brand" data-f="brand" maxlength="40" value="${esc(i.brand)}"></div><div><label class="l" for="e-size">尺寸</label><input type="text" id="e-size" data-f="size" maxlength="20" value="${esc(i.size)}"></div><div><label class="l" for="e-price">價格（元）</label><input type="number" id="e-price" data-f="price" min="0" inputmode="numeric" value="${esc(i.price??'')}"></div></div><label class="l" for="e-note" style="margin-top:12px">備註</label><textarea id="e-note" data-f="note" maxlength="300">${esc(i.note)}</textarea></details>
-  <p class="note">穿過 ${wc[id]||0} 次${lw[id]?'，上次是'+agoText(daysAgo(lw[id])):''}。修改會自動存起來。</p>
-  <div class="row grow">${tryable(i)?`<button class="btn go" data-a="with">${isWant(i)?'跟我的衣服試搭':'用這件配一套'}</button>`:''}${isWant(i)?'<button class="btn" data-a="bought">買了，放進衣櫃</button>':''}<button class="btn bad" data-a="idel">刪除這件</button></div>`,{t:'item',id});
+  ${G('適合場合，可選多個',OCC.map(c=>chip('occT',c,c,i.occ?.includes(c))).join('')+chip('tog','noRain','怕淋雨',i.noRain))}
+  ${G('圖案',PAT.map(c=>chip('f:pat',c,c,i.pat===c)).join(''))}
+  ${G('第二個顏色',chip('f:color2','','沒有',!i.color2)+CN.filter(c=>c!==i.color).map(c=>chip('f:color2',c,c,i.color2===c,dot(c))).join(''))}
+  <div class="two"><div><label class="l" for="e-brand">品牌</label><input type="text" id="e-brand" data-f="brand" maxlength="40" value="${esc(i.brand)}"></div><div><label class="l" for="e-size">尺寸</label><input type="text" id="e-size" data-f="size" maxlength="20" value="${esc(i.size)}"></div><div><label class="l" for="e-price">價格（元）</label><input type="number" id="e-price" data-f="price" min="0" inputmode="numeric" value="${esc(i.price??'')}"></div></div><div><label class="l" for="e-note">備註</label><textarea id="e-note" data-f="note" maxlength="300">${esc(i.note)}</textarea></div></div></details>
+  <div class="row" style="justify-content:space-between"><span class="note" style="flex:1 1 180px">穿過 ${wc[id]||0} 次${lw[id]?'，上次是'+agoText(daysAgo(lw[id])):''}。修改會自動存起來。</span><button class="btn bad" data-a="idel">刪除這件</button></div>
+  ${i.review||tryable(i)?`<div class="row grow foot">${i.review?`<button class="btn go" data-a="ok">${S.items.some(x=>x.review&&x.id!==id)?'存好，看下一件':'資料正確'}</button>`:`<button class="btn go" data-a="with">${isWant(i)?'跟我的衣服試搭':'用這件配一套'}</button>${isWant(i)?'<button class="btn" data-a="bought">買了，放進衣櫃</button>':''}`}</div>`:''}`,{t:'item',id});
   if(keep){$('#dlg').scrollTop=y;if(fa)[...document.querySelectorAll('#sheet [data-a]')].find(b=>b.dataset.a===fa[0]&&b.dataset.v===fa[1])?.focus({preventScroll:true})}}
 function slotSheet(s){
   const lw=lastWorn(),two=['top','bottom','dress'].includes(s),cats=two?(s==='dress'?['dress','top']:[s,'dress']):[s];
   const L=c=>S.items.filter(i=>i.cat===c&&usable(i)).sort((a,b)=>(lw[a.id]||'').localeCompare(lw[b.id]||''));
-  openSheet(`${bar0('換'+CATS[s])}${S.fit[s]&&!two?'<div><button class="btn" data-a="slotOff">這次不要'+CATS[s]+'</button></div>':''}${cats.map((c,n)=>{const l=L(c);return n&&!l.length?'':`${n?`<h2>${c==='dress'?'改穿洋裝':'改穿上衣加下身'}</h2>`:''}${l.length?`<div class="grid">${l.map(i=>card(i,lw,'slotPick',S.fit[c]===i.id)).join('')}</div>`:`<p>沒有可以穿的${CATS[c]}。<br>可能都在洗，或還沒拍進來。</p><button class="btn go" data-a="add">拍照加入</button>`}`}).join('')}${(w=>w.length?`<h2>想買的，試試看</h2><div class="grid">${w.map(i=>card(i,lw,'slotPick',S.fit[i.cat]===i.id)).join('')}</div>`:'')(S.items.filter(i=>isWant(i)&&cats.includes(i.cat)))}`,{t:'slot',s})}
+  openSheet(`${bar0('換'+CATS[s])}${byId(S.fit[s])?`<div class="chips">${chip('lockS',s,S.lock[s]?'已固定這件':'固定這件',S.lock[s])}<button class="chip" data-a="item" data-v="${esc(S.fit[s])}">看這件的資料</button>${two?'':`<button class="chip" data-a="slotOff">這次不要${CATS[s]}</button>`}</div>`:''}${cats.map((c,n)=>{const l=L(c);return n&&!l.length?'':`${n?`<h2>${c==='dress'?'改穿洋裝':'改穿上衣加下身'}</h2>`:''}${l.length?`<div class="grid">${l.map(i=>card(i,lw,'slotPick',S.fit[c]===i.id)).join('')}</div>`:`<p>沒有可以穿的${CATS[c]}。<br>可能都在洗，或還沒拍進來。</p><button class="btn go" data-a="add">拍照加入</button>`}`}).join('')}${(w=>w.length?`<h2>想買的，試試看</h2><div class="grid">${w.map(i=>card(i,lw,'slotPick',S.fit[i.cat]===i.id)).join('')}</div>`:'')(S.items.filter(i=>isWant(i)&&cats.includes(i.cat)))}`,{t:'slot',s})}
 function ask(title,msg,label,fn){openSheet(`${bar0(title).replace('完成','取消')}<p>${esc(msg)}</p><button class="btn go" data-a="yes">${esc(label)}</button>`,{t:'ask',fn})}
 
 /* 文字欄位：停一下就存，關閉時補存 */
@@ -715,7 +948,7 @@ addEventListener('pagehide',flushText);
 async function patch(id,p){Object.keys(p).forEach(k=>touched[id]?.add(k));flushText();const i=byId(id);if(i)S.items=S.items.map(x=>x===i?{...i,...p}:x);const r=save('items',id,p);if(sheet?.t==='item'&&sheet.id===id)itemSheet(id,true);return r}
 async function wear(){
   S.custom=true;const ids=idsOf(S.fit),id=newId(),ok=await save('wears',id,{date:ymd(),ids,occ:S.occ,temp:S.temp,at:Date.now()},true);if(!ok)return;
-  toast('記好了，這幾天會先避開這幾件。','丟洗衣籃',()=>{const l=ids.filter(i=>['top','bottom','dress'].includes(byId(i)?.cat));l.forEach(i=>save('items',i,{status:'wash'}));toast(`${l.length} 件放進洗衣籃，洗好後到衣櫃的「洗衣中」按「全部洗好了」。`,'復原',()=>l.forEach(i=>save('items',i,{status:'ok'})))},9000)}
+  toast('記好了，這幾天會先避開這幾件。','丟洗衣籃',()=>{const l=ids.filter(i=>['top','bottom','dress'].includes(byId(i)?.cat));l.forEach(i=>save('items',i,{status:'wash'}));toast(`${l.length} 件放進洗衣籃，洗好後到衣櫃右上角篩選「洗衣中」，按「全部洗好了」。`,'復原',()=>l.forEach(i=>save('items',i,{status:'ok'})))},9000)}
 async function recut(id,lv){
   const i=byId(id);lv=+lv;if(busy.has(id))return toast('這張照片還在處理，等一下再調。');if(!lv)return patch(id,{cutLv:0});if(lv===i.cutLv&&i.cut)return;
   toast('正在去背…');
@@ -743,6 +976,7 @@ const A={
  bought(){const id=sheet.id;patch(id,{status:'ok'});closeSheet();toast('已放進你的衣櫃，之後會一起推薦。','復原',()=>save('items',id,{status:'want'}))},close:closeSheet,yes(){sheet.fn()},
  occ(v){S.occ=v;refresh(true)},rain(){S.rain=!S.rain;refresh(true)},next,wear,weather,
  lock(v){S.lock[v]=!S.lock[v];S.sugs=suggest();S.n=S.sugs.findIndex(f=>keyOf(f)===keyOf(S.fit))},
+ lockS(v){A.lock(v);closeSheet();toast(S.lock[v]?'固定好了，換一套時這件不會變。':'已取消固定。')},cond:condSheet,filter:filterSheet,sortBy(v){S.sort=v},statBy(v){S.stat=v},
  slot:slotSheet,slotOff(){delete S.fit[sheet.s];delete S.lock[sheet.s];S.custom=true;S.why=null;delete S.fit.why;S.sugs=suggest();S.n=-1;closeSheet()},
  slotPick(v){const i=byId(v),f=S.fit;delete f.why;
    if(i.cat==='dress'){delete f.top;delete f.bottom;delete S.lock.top;delete S.lock.bottom}
@@ -770,6 +1004,7 @@ const A={
  csv,undislike(){const o=S.set.dislikes;setS({dislikes:[]});toast('已清除。','復原',()=>setS({dislikes:o}))},
  async usage(){try{const{usage:u}=await assets.list();toast(`照片用了 ${(u.bytes/1048576).toFixed(1)} MB，手機還可以給它約 ${Math.round((u.maxBytes-u.bytes)/1048576).toLocaleString()} MB。`)}catch{toast('現在查不到，晚點再試。')}}
 };
+Object.assign(A,cloudActs);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
   if(sheet?.t==='item')flushText();
   if(a.startsWith('f:')){const i=byId(sheet.id),k=a.slice(2),p={[k]:a==='f:warm'?+v:v};if(k==='cat'&&i.cat!==v){p.kind='';if(i.name&&i.name===autoName(i))p.name=''}if(k==='color'&&i.kind&&i.name===autoName(i))p.name=autoName({...i,color:v});patch(sheet.id,p)}else A[a]?.(v);
@@ -783,12 +1018,12 @@ document.addEventListener('input',e=>{const t=e.target;
 document.addEventListener('compositionend',e=>{if(e.target.id==='q'){S.q=e.target.value;paint()}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='temp'){setS({temp:S.temp,tempDay:ymd()});refresh(true);paint()}
-  if(t.id==='sort'){S.sort=t.value;paint()}if(t.id==='stat'){S.stat=t.value;paint()}
   if(t.id==='wd'&&t.value&&sheet)save('wears',sheet.id,{date:t.value})});
+document.addEventListener('toggle',e=>{if(e.target.id==='more')S.more=e.target.open},true);
 addEventListener('hashchange',()=>{paint();scrollTo(0,0)});
 
 let openDay=ymd();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return flushText();if(ymd()!==openDay&&S.occ){openDay=ymd();const g=new Date().getDay();S.occ=g>0&&g<6?'上班':'休閒';S.rain=false;S.wx='';S.lock={};refresh(true);paint()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return flushText();if(ymd()!==openDay&&S.occ){openDay=ymd();if(S.edit){S.edit=null;S.custom=false}const g=new Date().getDay();S.occ=g>0&&g<6?'上班':'休閒';S.rain=false;S.wx='';S.lock={};refresh(true);paint();if(S.set.city)weather(true)}});
 /* ---------- 啟動 ---------- */
 const SEASON=[17,18,20,24,27,30,32,32,30,26,23,19];
 async function start(){
@@ -806,11 +1041,12 @@ async function start(){
     if(!s.metadata.fromCache){fresh.add(c);if(fresh.size===5){clearTimeout(slow);S.stale=false}}
     if(a.length||!s.metadata.fromCache)S.ready[c]=true;
     if(c==='settings'){const m=a.find(x=>x.id==='main');if(m){const{id,...d}=m;S.set={...d,_has:1}}
-      if(S.ready[c]&&!S.occ){const g=new Date().getDay();S.occ=g>0&&g<6?'上班':'休閒';S.temp=m?.tempDay===ymd()?m.temp:SEASON[new Date().getMonth()]}}
+      if(S.ready[c]&&!S.occ){const g=new Date().getDay();const pt=S.set.plan?.days?.find(d=>d.date===ymd());S.occ=pt?.occ||(g>0&&g<6?'上班':'休閒');S.temp=pt?.known?pt.temp:m?.tempDay===ymd()?m.temp:SEASON[new Date().getMonth()];if(S.set.city&&m?.tempDay!==ymd()&&navigator.onLine)setTimeout(()=>weather(true),300)}}
     else S[key]=a;
     if(c==='items'&&sheet?.t==='item'&&!tp&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))itemSheet(sheet.id,true);
     refresh();paint();
   },e=>{clearTimeout(slow);dead=e?.code==='revoked'?'連線中斷了，請重新打開這個頁面。':'讀不到衣櫃資料，請重新打開這個頁面。';paint()});
+  cloud.busy(()=>total>0||busy.size>0);cloud.watch(paint);cloud.start();
   sub('items','items');sub('wears','wears');sub('outfits','fits');sub('settings');sub('bodies','bodies');
 }
 start();
